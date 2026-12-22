@@ -34,7 +34,8 @@
 
   --color-fg: #f4f4f5;
   --color-fg-muted: #a8a7aa;
-  --color-fg-subtle: #7c7b7f;
+  /* Lightest grey that keeps 4.5:1 on every surface below (WCAG AA). */
+  --color-fg-subtle: #8a898d;
 
   --color-good: #22c55e;
   --color-warn: #fbb315;

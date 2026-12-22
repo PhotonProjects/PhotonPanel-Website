@@ -54,7 +54,9 @@ src/
 - **Panel screenshot**: replace `public/screenshots/panel-dashboard.png` and update its `width` and `height` in
   `src/components/sections/Hero.astro`.
 - **Colors**: the brand purple (`#7a1efb`) comes from the logo, the surfaces from the panel. They are defined once in
-  the `@theme` block of `src/styles/global.css`.
+  the `@theme` block of `src/styles/global.css`. Every text colour meets WCAG AA on the surfaces it is used on (4.5:1,
+  or 3:1 for large text), and icons, selected states and the logo meet 3:1. The logo purple only reaches 3:1 on the
+  page background (`#0d0c0d`), so keep it off lighter surfaces.
 
 The terminal output of the install section comes from the Photon Daemon source code (`src/banner.rs`, `src/cli/`). If
 it changes there, update it here.

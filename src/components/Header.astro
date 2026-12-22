@@ -92,10 +92,10 @@ import { nav, site } from '../config/site';
       background-color 0.3s ease,
       border-color 0.3s ease;
   }
+  /* Opaque, so the logo and the links never sit on content showing through. */
   .site-header[data-scrolled] {
-    background-color: rgb(13 12 13 / 0.82);
+    background-color: var(--color-canvas);
     border-bottom-color: var(--color-line);
-    backdrop-filter: blur(12px);
   }
 
   /* Underline that slides to the link of the section on screen. */
