@@ -1,0 +1,404 @@
+---
+import { CircleCheck, CloudDownload, Gamepad2, Globe, Info, Monitor, Plus, Puzzle } from '@lucide/astro';
+import SectionHeading from '../ui/SectionHeading.astro';
+import LogoMark from '../ui/LogoMark.astro';
+import { modules } from '../../data/modules';
+
+const icons = { 'game-servers': Gamepad2, vps: Monitor, 'web-hosting': Globe } as const;
+// Position of each module around the core in the diagram, in % of the card.
+const positions = {
+  'game-servers': { x: 20, y: 22 },
+  vps: { x: 80, y: 22 },
+  'web-hosting': { x: 50, y: 86 },
+} as const;
+---
+
+<section id="modules" class="relative scroll-mt-20 py-28 sm:py-36" aria-labelledby="modules-title">
+  <div class="container-site">
+    <SectionHeading
+      id="modules-title"
+      eyebrow="Modules"
+      title="Install what you use.<br />Nothing else."
+      description="Photon is split into modules. The core stays small, and a module is downloaded only when you enable it. A machine that hosts game servers never carries the code for VPS or web hosting."
+    />
+
+    <div class="mt-16 grid items-stretch gap-6 lg:grid-cols-[1.1fr_1fr]" data-modules>
+      <!-- Panel-style modules page -->
+      <div class="card overflow-hidden" data-reveal>
+        <div class="flex h-14 items-center justify-between border-b border-line px-5">
+          <span class="flex items-center gap-2 text-sm font-medium text-white">
+            <Puzzle size={16} class="text-brand-300" /> Modules
+          </span>
+          <span class="text-xs text-fg-subtle" data-modules-count aria-live="polite">1 of 3 enabled</span>
+        </div>
+
+        <ul class="divide-y divide-line">
+          <li class="flex items-start gap-4 px-5 py-5">
+            <span class="grid size-10 shrink-0 place-items-center rounded-xl border border-brand-600/40 bg-brand-950">
+              <LogoMark size={18} />
+            </span>
+            <div class="min-w-0 flex-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-medium text-white">Photon Core</span>
+                <span class="chip h-5 px-2 text-[11px]">Always on</span>
+              </div>
+              <p class="mt-1 text-sm leading-relaxed text-fg-muted">
+                The web interface, users, permissions and nodes. Everything else plugs into it.
+              </p>
+            </div>
+          </li>
+
+          {
+            modules.map((module) => {
+              const Icon = icons[module.id as keyof typeof icons];
+              return (
+                <li class="module-row relative px-5 py-5" data-module={module.id} data-state={module.enabled ? 'on' : 'off'}>
+                  <div class="flex items-start gap-4">
+                    <span class="module-icon grid size-10 shrink-0 place-items-center rounded-xl border transition-colors duration-500">
+                      <Icon size={18} />
+                    </span>
+                    <div class="min-w-0 flex-1">
+                      <div class="flex flex-wrap items-center gap-2">
+                        <span class="font-medium text-white">{module.name}</span>
+                        <span
+                          class:list={[
+                            'chip h-5 px-2 text-[11px]',
+                            module.status === 'In development' && 'border-brand-600/50 bg-brand-600/10 text-brand-200',
+                          ]}
+                        >
+                          {module.status}
+                        </span>
+                      </div>
+                      <p class="mt-1 text-sm leading-relaxed text-fg-muted">{module.description}</p>
+                      <p class="mt-2 text-xs text-fg-subtle">Replaces: {module.like}</p>
+                      <div class="module-progress mt-3 hidden h-1 overflow-hidden rounded-full bg-brand-950">
+                        <div class="h-full w-0 rounded-full bg-brand-400" data-progress />
+                      </div>
+                      <p class="module-state mt-2 flex items-center gap-1.5 text-xs" data-state-label>
+                        {module.enabled ? (
+                          <>
+                            <CircleCheck size={13} /> Installed
+                          </>
+                        ) : (
+                          'Not installed'
+                        )}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={module.enabled ? 'true' : 'false'}
+                      aria-label={`Enable the ${module.name} module`}
+                      class="switch mt-1 shrink-0"
+                      data-toggle={module.id}
+                    >
+                      <span class="switch-knob" />
+                    </button>
+                  </div>
+                </li>
+              );
+            })
+          }
+        </ul>
+
+        <template data-check-icon><CircleCheck size={13} /></template>
+        <div class="flex items-start gap-2.5 border-t border-line bg-canvas/40 px-5 py-4 text-xs leading-relaxed text-fg-subtle">
+          <Info size={14} class="mt-px shrink-0" />
+          <span>Preview of the module manager. Modules are downloaded when you enable them; until then they are not on your machine.</span>
+        </div>
+      </div>
+
+      <!-- Diagram: enabled modules connect to the core -->
+      <div class="card bg-dots relative min-h-[26rem] overflow-hidden" data-reveal style="--reveal-delay: 120ms" data-constellation>
+        <div
+          aria-hidden="true"
+          class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgb(122_30_251/0.18),transparent_55%)]"
+        >
+        </div>
+
+        <svg class="absolute inset-0 h-full w-full" aria-hidden="true" data-links>
+          <defs>
+            <linearGradient id="link-gradient" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#b48aff"></stop>
+              <stop offset="100%" stop-color="#7a1efb"></stop>
+            </linearGradient>
+          </defs>
+          {
+            modules.map((module) => (
+              <g class="link" data-link={module.id} data-state={module.enabled ? 'on' : 'off'}>
+                <path class="link-base" fill="none" />
+                <path class="link-flow" fill="none" />
+              </g>
+            ))
+          }
+        </svg>
+
+        <!-- Core -->
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-center" data-node="core">
+          <div class="core-node relative mx-auto grid size-20 place-items-center rounded-3xl border border-brand-600/50 bg-surface">
+            <span class="core-ring absolute inset-0 rounded-3xl"></span>
+            <LogoMark size={38} />
+          </div>
+          <p class="mt-3 text-sm font-medium text-white">Photon Core</p>
+          <p class="text-xs text-fg-subtle">your server</p>
+        </div>
+
+        {
+          modules.map((module) => {
+            const Icon = icons[module.id as keyof typeof icons];
+            const pos = positions[module.id as keyof typeof positions];
+            return (
+              <div
+                class="sat absolute -translate-x-1/2 -translate-y-1/2 text-center"
+                style={`left:${pos.x}%;top:${pos.y}%`}
+                data-node={module.id}
+                data-state={module.enabled ? 'on' : 'off'}
+              >
+                <div class="sat-node relative mx-auto grid size-14 place-items-center rounded-2xl border bg-surface">
+                  <span class="sat-spinner absolute -inset-1 rounded-[1.1rem]" />
+                  <Icon size={22} />
+                </div>
+                <p class="mt-2 text-xs font-medium whitespace-nowrap text-white">{module.short}</p>
+                <p class="sat-state text-[11px] whitespace-nowrap">
+                  <span class="state-on">Installed</span>
+                  <span class="state-off">Not downloaded</span>
+                  <span class="state-loading">
+                    <CloudDownload size={11} class="inline -mt-px" /> Downloading
+                  </span>
+                </p>
+              </div>
+            );
+          })
+        }
+
+        <div class="absolute bottom-5 left-5 flex items-center gap-2 text-xs text-fg-subtle">
+          <span class="grid size-6 place-items-center rounded-lg border border-dashed border-line-strong">
+            <Plus size={12} />
+          </span>
+          More modules later
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  @reference '../../styles/global.css';
+
+  /* Switch */
+  .switch {
+    @apply relative inline-flex h-6 w-11 items-center rounded-full border border-line-strong bg-surface-3 transition-colors duration-300;
+  }
+  .switch[aria-checked='true'] {
+    @apply border-brand-500 bg-brand-600;
+  }
+  .switch-knob {
+    @apply absolute left-0.5 size-[1.1rem] rounded-full bg-white shadow transition-transform duration-300;
+    transition-timing-function: var(--ease-spring);
+  }
+  .switch[aria-checked='true'] .switch-knob {
+    transform: translateX(1.2rem);
+  }
+
+  /* Module rows */
+  .module-row .module-icon {
+    @apply border-line-strong bg-surface-2 text-fg-subtle;
+  }
+  .module-row:is([data-state='on'], [data-state='loading']) .module-icon {
+    @apply border-brand-600/40 bg-brand-950 text-brand-200;
+  }
+  .module-row[data-state='loading'] .module-progress {
+    display: block;
+  }
+  .module-row .module-state {
+    @apply text-fg-subtle;
+  }
+  .module-row[data-state='on'] .module-state {
+    @apply text-good;
+  }
+  .module-row[data-state='loading'] .module-state {
+    @apply text-brand-200;
+  }
+
+  /* Links */
+  .link-base {
+    stroke: var(--color-line-strong);
+    stroke-width: 1.5;
+    stroke-dasharray: 3 6;
+    transition: stroke 0.5s ease;
+  }
+  .link-flow {
+    stroke: url(#link-gradient);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-dasharray: 1 13;
+    opacity: 0;
+    transition: opacity 0.5s ease;
+    animation: flow 0.9s linear infinite;
+  }
+  .link:is([data-state='on'], [data-state='loading']) .link-base {
+    stroke: rgb(154 92 255 / 0.35);
+    stroke-dasharray: none;
+  }
+  .link:is([data-state='on'], [data-state='loading']) .link-flow {
+    opacity: 1;
+  }
+  .link[data-state='loading'] .link-flow {
+    animation-duration: 0.35s;
+  }
+  @keyframes flow {
+    to {
+      stroke-dashoffset: -14;
+    }
+  }
+
+  /* Core */
+  .core-node {
+    box-shadow:
+      0 0 0 6px rgb(122 30 251 / 0.08),
+      0 0 60px -10px rgb(122 30 251 / 0.7);
+  }
+  .core-ring {
+    border: 1px solid rgb(154 92 255 / 0.6);
+    animation: ring 2.8s var(--ease-out-expo) infinite;
+  }
+  @keyframes ring {
+    from {
+      transform: scale(1);
+      opacity: 0.9;
+    }
+    to {
+      transform: scale(1.7);
+      opacity: 0;
+    }
+  }
+
+  /* Satellites */
+  .sat-node {
+    @apply border-line-strong text-fg-subtle;
+    transition:
+      color 0.5s ease,
+      border-color 0.5s ease,
+      box-shadow 0.5s ease,
+      transform 0.6s var(--ease-spring);
+  }
+  .sat:is([data-state='on'], [data-state='loading']) .sat-node {
+    @apply border-brand-600/60 text-brand-200;
+    box-shadow: 0 0 40px -8px rgb(122 30 251 / 0.65);
+  }
+  .sat[data-state='off'] .sat-node {
+    transform: scale(0.92);
+    opacity: 0.6;
+  }
+  .sat-spinner {
+    border: 1.5px solid transparent;
+    border-top-color: var(--color-brand-300);
+    opacity: 0;
+  }
+  .sat[data-state='loading'] .sat-spinner {
+    opacity: 1;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  .sat-state > span {
+    display: none;
+  }
+  .sat[data-state='on'] .state-on {
+    @apply inline text-good;
+  }
+  .sat[data-state='off'] .state-off {
+    @apply inline text-fg-subtle;
+  }
+  .sat[data-state='loading'] .state-loading {
+    @apply inline text-brand-200;
+  }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-modules]');
+  if (root) setup(root);
+
+  function setup(root: HTMLElement) {
+    const constellation = root.querySelector<HTMLElement>('[data-constellation]')!;
+    const svg = constellation.querySelector<SVGSVGElement>('[data-links]')!;
+    const count = root.querySelector<HTMLElement>('[data-modules-count]')!;
+    const rows = [...root.querySelectorAll<HTMLElement>('.module-row')];
+    const timers = new Map<string, number>();
+    const checkIcon = root.querySelector<HTMLTemplateElement>('template[data-check-icon]')!;
+
+    // Curved link from the core to each module, recomputed on resize.
+    const drawLinks = () => {
+      const box = constellation.getBoundingClientRect();
+      svg.setAttribute('viewBox', `0 0 ${box.width} ${box.height}`);
+      const center = (el: Element) => {
+        const node = el.querySelector('.core-node, .sat-node')!.getBoundingClientRect();
+        return { x: node.left + node.width / 2 - box.left, y: node.top + node.height / 2 - box.top };
+      };
+      const core = center(constellation.querySelector('[data-node="core"]')!);
+      constellation.querySelectorAll<SVGGElement>('[data-link]').forEach((link) => {
+        const sat = center(constellation.querySelector(`[data-node="${link.dataset.link}"]`)!);
+        const mx = (core.x + sat.x) / 2;
+        const my = (core.y + sat.y) / 2;
+        // Bend the curve sideways a little.
+        const dx = sat.x - core.x;
+        const dy = sat.y - core.y;
+        const cx = mx - dy * 0.18;
+        const cy = my + dx * 0.18;
+        const d = `M${sat.x},${sat.y} Q${cx},${cy} ${core.x},${core.y}`;
+        link.querySelectorAll('path').forEach((path) => path.setAttribute('d', d));
+      });
+    };
+    new ResizeObserver(drawLinks).observe(constellation);
+
+    const setState = (id: string, state: 'on' | 'off' | 'loading') => {
+      root.querySelectorAll<HTMLElement>(`[data-module="${id}"], [data-node="${id}"], [data-link="${id}"]`).forEach((el) => {
+        el.dataset.state = state;
+      });
+      const row = root.querySelector<HTMLElement>(`[data-module="${id}"]`)!;
+      const label = row.querySelector<HTMLElement>('[data-state-label]')!;
+      if (state === 'on') {
+        label.replaceChildren(checkIcon.content.cloneNode(true), document.createTextNode(' Installed'));
+      } else if (state === 'off') {
+        label.textContent = 'Not installed';
+      }
+      const enabled = rows.filter((r) => r.dataset.state !== 'off').length;
+      count.textContent = `${enabled} of ${rows.length} enabled`;
+    };
+
+    const download = (id: string) => {
+      const row = root.querySelector<HTMLElement>(`[data-module="${id}"]`)!;
+      const bar = row.querySelector<HTMLElement>('[data-progress]')!;
+      const label = row.querySelector<HTMLElement>('[data-state-label]')!;
+      setState(id, 'loading');
+      const duration = 1600 + Math.random() * 800;
+      const start = performance.now();
+      const step = (now: number) => {
+        if (row.dataset.state !== 'loading') return;
+        const t = Math.min(1, (now - start) / duration);
+        // Uneven progress, like a real download.
+        const eased = 1 - Math.pow(1 - t, 2.2) + Math.sin(t * 12) * 0.015 * (1 - t);
+        const percent = Math.max(0, Math.min(100, eased * 100));
+        bar.style.width = `${percent}%`;
+        label.textContent = `Downloading module… ${Math.round(percent)}%`;
+        if (t < 1) timers.set(id, requestAnimationFrame(step));
+        else setState(id, 'on');
+      };
+      timers.set(id, requestAnimationFrame(step));
+    };
+
+    root.querySelectorAll<HTMLButtonElement>('[data-toggle]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const id = button.dataset.toggle!;
+        const enable = button.getAttribute('aria-checked') !== 'true';
+        button.setAttribute('aria-checked', String(enable));
+        cancelAnimationFrame(timers.get(id) ?? 0);
+        if (enable) download(id);
+        else setState(id, 'off');
+      });
+    });
+  }
+</script>

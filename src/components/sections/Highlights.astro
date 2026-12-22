@@ -1,0 +1,76 @@
+---
+/**
+ * Headline figures of Photon Daemon, from the benchmark in its README.
+ * Values count up when they scroll into view.
+ */
+const stats = [
+  { value: 16.3, decimals: 1, suffix: ' MiB', label: 'RAM used by the daemon at idle' },
+  { value: 19.1, decimals: 1, suffix: ' MiB', label: 'RAM with 5 servers and 10 live consoles' },
+  { value: 2.5, decimals: 1, suffix: '×', label: 'less memory than Pterodactyl Wings under load' },
+  { value: 17.1, decimals: 1, suffix: ' MiB', label: 'single static binary, no system library' },
+];
+---
+
+<section aria-label="Key figures" class="relative border-y border-line bg-surface/40">
+  <div class="container-site">
+    <dl class="grid grid-cols-2 lg:grid-cols-4" data-reveal-stagger="90">
+      {
+        stats.map((stat, i) => (
+          <div
+            data-reveal
+            class:list={[
+              'flex flex-col gap-2 px-2 py-9 sm:px-6',
+              i % 2 === 1 && 'border-l border-line',
+              i === 2 && 'border-t border-line lg:border-t-0 lg:border-l',
+              i === 3 && 'border-t border-line lg:border-t-0',
+            ]}
+          >
+            <dt class="order-2 text-sm leading-snug text-fg-muted">{stat.label}</dt>
+            <dd class="order-1 text-3xl font-semibold tracking-tight text-white sm:text-4xl">
+              <span data-count-to={stat.value} data-decimals={stat.decimals}>
+                {stat.value.toFixed(stat.decimals)}
+              </span>
+              <span class="text-brand-300">{stat.suffix}</span>
+            </dd>
+          </div>
+        ))
+      }
+    </dl>
+  </div>
+  <p class="sr-only">Measured with the benchmark script of Photon Daemon, details in the performance section.</p>
+</section>
+
+<script>
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function countUp(el: HTMLElement) {
+    const target = Number(el.dataset.countTo);
+    const decimals = Number(el.dataset.decimals ?? 0);
+    const duration = 1400;
+    const start = performance.now();
+    const step = (now: number) => {
+      const t = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - t, 4);
+      el.textContent = (target * eased).toFixed(decimals);
+      if (t < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+
+  if (!reducedMotion) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          countUp(entry.target as HTMLElement);
+          observer.unobserve(entry.target);
+        }
+      },
+      { threshold: 0.6 },
+    );
+    document.querySelectorAll<HTMLElement>('[data-count-to]').forEach((el) => {
+      el.textContent = (0).toFixed(Number(el.dataset.decimals ?? 0));
+      observer.observe(el);
+    });
+  }
+</script>

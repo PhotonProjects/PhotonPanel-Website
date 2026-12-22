@@ -1,0 +1,381 @@
+---
+import { ArrowDown, ChartBar, FlaskConical, Table2, TriangleAlert } from '@lucide/astro';
+import SectionHeading from '../ui/SectionHeading.astro';
+import CopyCommand from '../ui/CopyCommand.astro';
+import { daemons, formatMetric, methodology, metrics } from '../../data/benchmarks';
+import { site } from '../../config/site';
+
+const initial = metrics[0];
+const ROW = 56; // px, height of one bar row
+
+function niceMax(value: number) {
+  const exponent = Math.floor(Math.log10(value));
+  const base = 10 ** exponent;
+  const f = value / base;
+  return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 4 ? 4 : f <= 5 ? 5 : f <= 8 ? 8 : 10) * base;
+}
+
+const max = niceMax(Math.max(...initial.values));
+const order = [...initial.values.keys()].sort((a, b) => initial.values[a] - initial.values[b]);
+const ticks = [0, 0.25, 0.5, 0.75, 1];
+const fmtTick = (v: number, unit: string) => (unit === '%' ? `${+v.toFixed(2)}%` : `${+v.toFixed(1)}`);
+---
+
+<section id="performance" class="relative scroll-mt-20 py-28 sm:py-36" aria-labelledby="performance-title">
+  <div aria-hidden="true" class="hairline absolute inset-x-0 top-0"></div>
+  <div class="container-site">
+    <SectionHeading
+      id="performance-title"
+      eyebrow="Performance"
+      title="Measured, not promised"
+      description="Photon Daemon was benchmarked against the three Go daemons of the ecosystem: Pterodactyl Wings, Pelican Wings and FeatherWings. Same machine, same mock panel, one after the other."
+    />
+
+    <div
+      class="card mt-16 p-5 sm:p-8"
+      data-reveal
+      data-bench
+      data-row={ROW}
+    >
+      <!-- Controls: one row above the chart -->
+      <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <div
+          class="scrollbar-none -mx-1 flex gap-1 overflow-x-auto px-1"
+          role="tablist"
+          aria-label="Benchmark metric"
+        >
+          {
+            metrics.map((metric, i) => (
+              <button
+                type="button"
+                role="tab"
+                class="tab"
+                aria-selected={i === 0 ? 'true' : 'false'}
+                tabindex={i === 0 ? 0 : -1}
+                data-metric={metric.id}
+              >
+                {metric.label}
+              </button>
+            ))
+          }
+        </div>
+        <div class="flex items-center gap-1 self-start rounded-lg border border-line bg-canvas/50 p-0.5 lg:self-auto" role="group" aria-label="View">
+          <button type="button" class="view-btn" aria-pressed="true" data-view="chart"><ChartBar size={14} /> Chart</button>
+          <button type="button" class="view-btn" aria-pressed="false" data-view="table"><Table2 size={14} /> Table</button>
+        </div>
+      </div>
+
+      <p class="mt-6 min-h-[5.25rem] max-w-3xl text-lg text-white sm:min-h-[3.5rem] sm:text-xl" data-summary aria-live="polite">
+        {initial.summary}
+      </p>
+
+      <!-- Chart -->
+      <div class="mt-6" data-view-panel="chart">
+        <div class="mb-3 flex items-center gap-1.5 text-xs text-fg-subtle">
+          <ArrowDown size={12} /> Lower is better
+        </div>
+        <div class="bench-chart relative" style={`height:${ROW * daemons.length + 28}px`}>
+          <!-- Grid and axis, aligned with the plot column -->
+          <div class="plot-area pointer-events-none absolute inset-y-0 right-14" aria-hidden="true">
+            {
+              ticks.map((t) => (
+                <div class="absolute top-0 bottom-7 w-px bg-line" style={`left:${t * 100}%`}>
+                  <span class="tick absolute -bottom-6 -translate-x-1/2 text-[11px] text-fg-subtle tabular-nums" data-tick={t}>
+                    {fmtTick(max * t, initial.unit)}
+                  </span>
+                </div>
+              ))
+            }
+          </div>
+
+          {
+            daemons.map((daemon, i) => {
+              const value = initial.values[i];
+              const rank = order.indexOf(i);
+              return (
+                <div
+                  class="bench-row group absolute inset-x-0 flex items-center gap-4 rounded-lg outline-offset-2"
+                  style={`height:${ROW}px;transform:translateY(${rank * ROW}px)`}
+                  data-index={i}
+                  tabindex="0"
+                  aria-label={`${daemon.name}: ${formatMetric(value, initial.unit)}`}
+                >
+                  <div class="name-col shrink-0 leading-tight">
+                    <span class:list={['block truncate text-sm', daemon.highlight ? 'font-semibold text-white' : 'text-fg-muted']}>
+                      {daemon.name}
+                    </span>
+                    <span class="text-[11px] text-fg-subtle">{daemon.language}</span>
+                  </div>
+                  <div class="relative mr-14 h-5 flex-1">
+                    <div
+                      class:list={['bar h-full rounded-r-[4px] transition-[filter] group-hover:brightness-125 group-focus-visible:brightness-125']}
+                      style={`width:${(value / max) * 100}%;background-color:${daemon.highlight ? '#9a5cff' : '#6b6b74'}`}
+                    />
+                    <span
+                      class:list={[
+                        'value absolute top-1/2 ml-2 -translate-y-1/2 text-sm whitespace-nowrap',
+                        daemon.highlight ? 'font-semibold text-white' : 'text-fg-muted',
+                      ]}
+                      style={`left:${(value / max) * 100}%`}
+                    >
+                      {formatMetric(value, initial.unit)}
+                    </span>
+                  </div>
+                </div>
+              );
+            })
+          }
+
+          <div
+            class="bench-tooltip pointer-events-none absolute z-10 hidden rounded-lg border border-line-strong bg-canvas/95 px-3 py-2 text-xs shadow-xl backdrop-blur"
+            data-tooltip
+          >
+          </div>
+        </div>
+      </div>
+
+      <!-- Table -->
+      <div class="mt-6 hidden overflow-x-auto" data-view-panel="table">
+        <table class="w-full min-w-[40rem] text-left text-sm">
+          <caption class="sr-only">Benchmark results of Photon Daemon and the Go daemons. Lower is better.</caption>
+          <thead>
+            <tr class="border-b border-line text-xs text-fg-subtle">
+              <th scope="col" class="py-3 pr-4 font-medium">Metric</th>
+              {daemons.map((d) => <th scope="col" class="px-4 py-3 text-right font-medium">{d.name}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {
+              metrics.map((metric) => (
+                <tr class="border-b border-line last:border-0">
+                  <th scope="row" class="py-3 pr-4 font-normal text-fg-muted">{metric.label}</th>
+                  {metric.values.map((v, i) => (
+                    <td class:list={['px-4 py-3 text-right tabular-nums', daemons[i].highlight ? 'font-semibold text-white' : 'text-fg-muted']}>
+                      {formatMetric(v, metric.unit)}
+                    </td>
+                  ))}
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <p class="mt-8 flex items-start gap-2 border-t border-line pt-5 text-xs leading-relaxed text-fg-subtle">
+        <TriangleAlert size={14} class="mt-px shrink-0" />
+        Single runs on one machine, so small differences deserve caution. The memory gaps are large enough to be
+        reproducible. At idle, about 13 MiB of Photon's RSS are pages of the binary itself, shared and reclaimable by the
+        kernel; its anonymous memory is about 2 MiB.
+      </p>
+    </div>
+
+    <!-- Methodology -->
+    <div class="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+      <div class="card p-6 sm:p-8" data-reveal>
+        <h3 class="flex items-center gap-2 font-semibold text-white">
+          <FlaskConical size={16} class="text-brand-300" /> How it was measured
+        </h3>
+        <dl class="mt-5 space-y-3 text-sm">
+          {
+            methodology.map((item) => (
+              <div class="grid gap-1 sm:grid-cols-[6rem_1fr] sm:gap-4">
+                <dt class="text-fg-subtle">{item.label}</dt>
+                <dd class="text-fg-muted">{item.value}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+      <div class="card flex flex-col p-6 sm:p-8" data-reveal style="--reveal-delay: 100ms">
+        <h3 class="font-semibold text-white">Run it yourself</h3>
+        <p class="mt-2 text-sm leading-relaxed text-fg-muted">
+          The benchmark script ships with the daemon. Build the daemons you want to compare and pass each one to it.
+        </p>
+        <div class="mt-auto pt-6">
+          <CopyCommand
+            command="sudo python3 tests/e2e/bench.py --daemon photon=target/release/photon-daemon"
+            label="Copy the benchmark command"
+          />
+          <a
+            href={`${site.github.daemon}#comparison-with-other-daemons`}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="mt-4 inline-block text-sm text-brand-300 underline decoration-brand-300/30 underline-offset-4 hover:decoration-brand-300"
+          >
+            Read the full comparison
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  @reference '../../styles/global.css';
+
+  .tab {
+    @apply h-9 shrink-0 rounded-lg px-3.5 text-sm whitespace-nowrap text-fg-muted transition-colors hover:bg-white/5 hover:text-white;
+  }
+  .tab[aria-selected='true'] {
+    @apply bg-active text-white shadow-[inset_0_0_0_1px_rgb(122_30_251/0.45)];
+  }
+  .view-btn {
+    @apply flex h-8 items-center gap-1.5 rounded-md px-3 text-xs text-fg-muted transition-colors hover:text-white;
+  }
+  .view-btn[aria-pressed='true'] {
+    @apply bg-surface-3 text-white;
+  }
+
+  .name-col {
+    width: 7.5rem;
+  }
+  .plot-area {
+    left: calc(7.5rem + 1rem);
+  }
+  @media (width >= 40rem) {
+    .name-col {
+      width: 10rem;
+    }
+    .plot-area {
+      left: calc(10rem + 1rem);
+    }
+  }
+
+  .bench-row {
+    transition: transform 0.8s var(--ease-out-expo);
+  }
+  .bar {
+    transition:
+      width 0.9s var(--ease-out-expo),
+      filter 0.2s ease;
+  }
+  .value {
+    transition: left 0.9s var(--ease-out-expo);
+  }
+  .tick {
+    transition: opacity 0.3s ease;
+  }
+
+  /* Bars grow from zero the first time the chart is revealed. */
+  :global(html.js) [data-bench]:not(.is-visible) .bar {
+    width: 0 !important;
+  }
+  :global(html.js) [data-bench]:not(.is-visible) .value {
+    left: 0 !important;
+    opacity: 0;
+  }
+</style>
+
+<script>
+  import { daemons, formatMetric, metrics, type Metric } from '../../data/benchmarks';
+
+  const root = document.querySelector<HTMLElement>('[data-bench]');
+  if (root) setup(root);
+
+  function niceMax(value: number) {
+    const exponent = Math.floor(Math.log10(value));
+    const base = 10 ** exponent;
+    const f = value / base;
+    return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 4 ? 4 : f <= 5 ? 5 : f <= 8 ? 8 : 10) * base;
+  }
+
+  function setup(root: HTMLElement) {
+    const rowHeight = Number(root.dataset.row);
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const rows = [...root.querySelectorAll<HTMLElement>('.bench-row')];
+    const summary = root.querySelector<HTMLElement>('[data-summary]')!;
+    const ticks = [...root.querySelectorAll<HTMLElement>('[data-tick]')];
+    const tooltip = root.querySelector<HTMLElement>('[data-tooltip]')!;
+    const chart = root.querySelector<HTMLElement>('.bench-chart')!;
+    let current = metrics[0];
+
+    const render = (metric: Metric) => {
+      current = metric;
+      const max = niceMax(Math.max(...metric.values));
+      const order = [...metric.values.keys()].sort((a, b) => metric.values[a] - metric.values[b]);
+      rows.forEach((row) => {
+        const i = Number(row.dataset.index);
+        const value = metric.values[i];
+        const ratio = (value / max) * 100;
+        row.style.transform = `translateY(${order.indexOf(i) * rowHeight}px)`;
+        row.querySelector<HTMLElement>('.bar')!.style.width = `${ratio}%`;
+        const label = row.querySelector<HTMLElement>('.value')!;
+        label.style.left = `${ratio}%`;
+        label.textContent = formatMetric(value, metric.unit);
+        row.setAttribute('aria-label', `${daemons[i].name}: ${formatMetric(value, metric.unit)}`);
+      });
+      ticks.forEach((tick) => {
+        const v = max * Number(tick.dataset.tick);
+        tick.textContent = metric.unit === '%' ? `${+v.toFixed(2)}%` : `${+v.toFixed(1)}`;
+      });
+      summary.textContent = metric.summary;
+      tooltip.classList.add('hidden');
+    };
+
+    const select = (tab: HTMLButtonElement) => {
+      tabs.forEach((t) => {
+        const selected = t === tab;
+        t.setAttribute('aria-selected', String(selected));
+        t.tabIndex = selected ? 0 : -1;
+      });
+      render(metrics.find((m) => m.id === tab.dataset.metric)!);
+    };
+
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', () => select(tab));
+      tab.addEventListener('keydown', (event) => {
+        const next = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
+        if (!next) return;
+        event.preventDefault();
+        const target = tabs[(i + next + tabs.length) % tabs.length];
+        target.focus();
+        select(target);
+      });
+    });
+
+    // Chart / table switch.
+    root.querySelectorAll<HTMLButtonElement>('[data-view]').forEach((button) => {
+      button.addEventListener('click', () => {
+        root.querySelectorAll<HTMLButtonElement>('[data-view]').forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+        root.querySelectorAll<HTMLElement>('[data-view-panel]').forEach((panel) => {
+          panel.classList.toggle('hidden', panel.dataset.viewPanel !== button.dataset.view);
+        });
+      });
+    });
+
+    // Tooltip: value first, then how it compares with Photon Daemon.
+    const show = (row: HTMLElement) => {
+      const i = Number(row.dataset.index);
+      const value = current.values[i];
+      const photon = current.values[0];
+      const strong = document.createElement('div');
+      strong.className = 'font-semibold text-white';
+      strong.textContent = formatMetric(value, current.unit);
+      const name = document.createElement('div');
+      name.className = 'text-fg-muted';
+      name.textContent = daemons[i].name;
+      const note = document.createElement('div');
+      note.className = 'mt-1 text-fg-subtle';
+      if (i === 0) note.textContent = current.label;
+      else if (photon > 0) note.textContent = `${(value / photon).toFixed(1)}× Photon Daemon`;
+      else note.textContent = `Photon Daemon: ${formatMetric(photon, current.unit)}`;
+      tooltip.replaceChildren(strong, name, note);
+      tooltip.classList.remove('hidden');
+      const bar = row.querySelector<HTMLElement>('.bar')!.getBoundingClientRect();
+      const box = chart.getBoundingClientRect();
+      const rowBox = row.getBoundingClientRect();
+      // Above the end of the bar, so the value label stays visible.
+      const anchor = bar.width > 0 ? bar.right : bar.left;
+      const left = Math.min(anchor - box.left - tooltip.offsetWidth / 2, box.width - tooltip.offsetWidth);
+      tooltip.style.left = `${Math.max(0, left)}px`;
+      tooltip.style.top = `${rowBox.top - box.top + (rowBox.height - bar.height) / 2 - tooltip.offsetHeight - 6}px`;
+    };
+    const hide = () => tooltip.classList.add('hidden');
+    rows.forEach((row) => {
+      row.addEventListener('pointerenter', () => show(row));
+      row.addEventListener('pointerleave', hide);
+      row.addEventListener('focus', () => show(row));
+      row.addEventListener('blur', hide);
+    });
+  }
+</script>

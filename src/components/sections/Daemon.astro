@@ -1,0 +1,464 @@
+---
+import {
+  Activity,
+  Archive,
+  ArrowRight,
+  Binary,
+  Box,
+  FileCode,
+  KeyRound,
+  LayoutDashboard,
+  Plug,
+  RefreshCw,
+  ShieldCheck,
+  Terminal,
+} from '@lucide/astro';
+import SectionHeading from '../ui/SectionHeading.astro';
+import LogoMark from '../ui/LogoMark.astro';
+import { site } from '../../config/site';
+
+const containers = [
+  { name: 'survival-smp', image: 'java_21', state: 'running' },
+  { name: 'lobby', image: 'java_21', state: 'running' },
+  { name: 'modded-1.20', image: 'java_17', state: 'starting' },
+];
+
+const archiveFormats = ['tar', 'tar.gz', 'tar.zst', 'tar.xz', 'tar.bz2', 'zip', 'gz', 'xz', 'zst', 'lzip'];
+---
+
+<section id="daemon" class="relative scroll-mt-20 py-28 sm:py-36" aria-labelledby="daemon-title">
+  <div aria-hidden="true" class="hairline absolute inset-x-0 top-0"></div>
+  <div class="container-site">
+    <SectionHeading
+      id="daemon-title"
+      eyebrow="Photon Daemon"
+      title="A Rust daemon that stays<br />out of the way"
+      description="Photon Daemon runs on each of your nodes. It starts the Docker containers of your game servers, serves the API and websocket used by the panel, and includes an SFTP server. Everything it does not use stays available to your players."
+    />
+
+    <!-- Architecture -->
+    <div class="card bg-dots relative mt-16 overflow-hidden p-6 sm:p-10" data-reveal>
+      <div
+        aria-hidden="true"
+        class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_50%,rgb(122_30_251/0.14),transparent_60%)]"
+      >
+      </div>
+
+      <div class="arch relative grid items-center gap-0 lg:grid-cols-[1fr_minmax(6rem,1fr)_1.1fr_minmax(6rem,1fr)_1fr]">
+        <!-- Panel -->
+        <div class="arch-node" data-reveal style="--reveal-delay: 100ms">
+          <div class="flex items-center gap-3">
+            <span class="grid size-10 place-items-center rounded-xl border border-line-strong bg-surface-2 text-fg-muted">
+              <LayoutDashboard size={18} />
+            </span>
+            <div>
+              <p class="font-medium text-white">Photon Panel</p>
+              <p class="text-xs text-fg-subtle">Web interface</p>
+            </div>
+          </div>
+          <ul class="mt-4 space-y-1.5 text-xs text-fg-muted">
+            <li>Users and permissions</li>
+            <li>Server configuration</li>
+            <li>Node management</li>
+          </ul>
+        </div>
+
+        <div class="arch-link" aria-hidden="true">
+          <span class="arch-label">HTTPS · WebSocket</span>
+          <span class="packet"></span>
+          <span class="packet packet-reverse" style="animation-delay: -1.1s"></span>
+          <span class="packet" style="animation-delay: -1.6s"></span>
+        </div>
+
+        <!-- Daemon -->
+        <div class="arch-node arch-node-main beam" data-reveal style="--reveal-delay: 200ms">
+          <div class="flex items-center gap-3">
+            <span class="grid size-10 place-items-center rounded-xl border border-brand-600/50 bg-brand-950">
+              <LogoMark size={20} />
+            </span>
+            <div>
+              <p class="font-medium text-white">Photon Daemon</p>
+              <p class="text-xs text-brand-200">Rust · one per node</p>
+            </div>
+          </div>
+          <div class="mt-4 grid grid-cols-2 gap-1.5 font-mono text-[11px]">
+            <span class="rounded-md border border-line bg-canvas/60 px-2 py-1 text-fg-muted">tokio</span>
+            <span class="rounded-md border border-line bg-canvas/60 px-2 py-1 text-fg-muted">axum</span>
+            <span class="rounded-md border border-line bg-canvas/60 px-2 py-1 text-fg-muted">bollard</span>
+            <span class="rounded-md border border-line bg-canvas/60 px-2 py-1 text-fg-muted">russh</span>
+          </div>
+        </div>
+
+        <div class="arch-link" aria-hidden="true">
+          <span class="arch-label">Docker API · cgroups v2</span>
+          <span class="packet" style="animation-delay: -0.4s"></span>
+          <span class="packet packet-reverse" style="animation-delay: -1.4s"></span>
+        </div>
+
+        <!-- Containers -->
+        <div class="arch-node" data-reveal style="--reveal-delay: 300ms">
+          <div class="flex items-center gap-3">
+            <span class="grid size-10 place-items-center rounded-xl border border-line-strong bg-surface-2 text-fg-muted">
+              <Box size={18} />
+            </span>
+            <div>
+              <p class="font-medium text-white">Game servers</p>
+              <p class="text-xs text-fg-subtle">One container each</p>
+            </div>
+          </div>
+          <ul class="mt-4 space-y-1.5">
+            {
+              containers.map((c) => (
+                <li class="flex items-center justify-between gap-2 rounded-md border border-line bg-canvas/60 px-2 py-1 font-mono text-[11px]">
+                  <span class="flex min-w-0 items-center gap-2 text-fg-muted">
+                    <span
+                      class:list={[
+                        'size-1.5 shrink-0 rounded-full',
+                        c.state === 'running' ? 'bg-good' : 'animate-pulse bg-warn',
+                      ]}
+                    />
+                    <span class="truncate">{c.name}</span>
+                  </span>
+                  <span class="text-fg-subtle">{c.image}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+
+      <div class="relative mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-fg-subtle">
+        <span class="flex items-center gap-1.5"><Terminal size={13} /> SFTP on port 2022</span>
+        <span class="flex items-center gap-1.5"><ShieldCheck size={13} /> TLS with your certificates or Let's Encrypt</span>
+        <span class="flex items-center gap-1.5"><Activity size={13} /> Stats read from cgroups</span>
+      </div>
+    </div>
+
+    <!-- Features -->
+    <div class="mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-3" data-reveal-stagger="80">
+      <!-- Wings compatible -->
+      <article class="card spotlight flex flex-col overflow-hidden p-7 lg:col-span-2" data-reveal>
+        <div class="grid gap-8 md:grid-cols-[1fr_1.1fr]">
+          <div>
+            <span class="feature-icon"><Plug size={18} /></span>
+            <h3 class="mt-5 text-lg font-semibold text-white">Works with the panel you already run</h3>
+            <p class="mt-2 text-sm leading-relaxed text-fg-muted">
+              Photon Daemon speaks the Wings protocol, so a panel that works with Wings works with Photon Daemon unchanged.
+              Its <code class="text-fg">config.yml</code> uses the Wings format and accepts the keys your panel generates.
+            </p>
+            <p class="mt-3 text-sm leading-relaxed text-fg-muted">The code is an original implementation that reuses no Wings code.</p>
+          </div>
+          <div class="code-block">
+            <div class="code-title"><FileCode size={12} /> /etc/photon/config.yml</div>
+            <pre><code><span class="c"># Wings format, generated by the panel</span>
+<span class="k">uuid</span>: 4f1c9b2e-…
+<span class="k">token_id</span>: m2Xq…
+<span class="k">api</span>:
+  <span class="k">host</span>: 0.0.0.0
+  <span class="k">port</span>: 8080
+<span class="k">system</span>:
+  <span class="k">root_directory</span>: /var/lib/photon
+  <span class="k">sftp</span>:
+    <span class="k">bind_port</span>: 2022
+<span class="k">docker</span>:
+  <span class="k">native_stats</span>: <span class="v">true</span></code></pre>
+          </div>
+        </div>
+      </article>
+
+      <!-- Binary -->
+      <article class="card spotlight flex flex-col p-7" data-reveal>
+        <span class="feature-icon"><Binary size={18} /></span>
+        <h3 class="mt-5 text-lg font-semibold text-white">One static binary</h3>
+        <p class="mt-2 text-sm leading-relaxed text-fg-muted">
+          TLS uses rustls and ring, compression is pure Rust. There is no OpenSSL and no system library to install.
+        </p>
+        <div class="mt-auto pt-8">
+          <p class="text-5xl font-semibold tracking-tight text-white">17.1<span class="ml-1 text-2xl text-brand-300">MiB</span></p>
+          <p class="mt-1 text-xs text-fg-subtle">Release build: fat LTO, one codegen unit, stripped</p>
+        </div>
+      </article>
+
+      <!-- cgroups -->
+      <article class="card spotlight flex flex-col p-7" data-reveal>
+        <span class="feature-icon"><Activity size={18} /></span>
+        <h3 class="mt-5 text-lg font-semibold text-white">Stats straight from the kernel</h3>
+        <p class="mt-2 text-sm leading-relaxed text-fg-muted">
+          Usage is read from cgroups v2 and <code class="text-fg">/proc</code>, which costs far less than one{" "}
+          <code class="text-fg">docker stats</code> stream per server.
+        </p>
+        <div class="code-block mt-auto" data-cgroups>
+          <dl class="space-y-1.5 p-3 font-mono text-[11px]">
+            <div class="flex justify-between gap-3"><dt class="text-fg-subtle">memory.current</dt><dd class="text-fg tabular-nums" data-cg="mem">1288490496</dd></div>
+            <div class="flex justify-between gap-3"><dt class="text-fg-subtle">cpu.stat usage_usec</dt><dd class="text-fg tabular-nums" data-cg="cpu">8412337</dd></div>
+            <div class="flex justify-between gap-3"><dt class="text-fg-subtle">net/dev rx_bytes</dt><dd class="text-fg tabular-nums" data-cg="net">18234112</dd></div>
+          </dl>
+        </div>
+      </article>
+
+      <!-- SFTP -->
+      <article class="card spotlight flex flex-col p-7" data-reveal>
+        <span class="feature-icon"><KeyRound size={18} /></span>
+        <h3 class="mt-5 text-lg font-semibold text-white">Post-quantum SFTP</h3>
+        <p class="mt-2 text-sm leading-relaxed text-fg-muted">
+          A built-in SSH/SFTP server. Hybrid post-quantum key exchanges are preferred, as in OpenSSH 10. Logins are
+          checked by the panel.
+        </p>
+        <div class="code-block mt-auto">
+          <pre class="text-[11px]"><code><span class="text-brand-400">$</span> sftp -P 2022 jane.4f1c9b2e@node-01
+<span class="c">kex: mlkem768x25519-sha256</span>
+<span class="c">host key: ssh-ed25519</span>
+<span class="text-good">Connected to node-01.</span></code></pre>
+        </div>
+      </article>
+
+      <!-- TLS -->
+      <article class="card spotlight flex flex-col p-7" data-reveal>
+        <span class="feature-icon"><ShieldCheck size={18} /></span>
+        <h3 class="mt-5 text-lg font-semibold text-white">Automatic TLS</h3>
+        <p class="mt-2 text-sm leading-relaxed text-fg-muted">
+          Use your own certificates, reloaded without a restart, or let the daemon get one from Let's Encrypt and renew
+          it in the background.
+        </p>
+        <div class="code-block mt-auto">
+          <pre class="text-[11px]"><code><span class="text-brand-400">$</span> photon-daemon --auto-tls \
+    --tls-hostname node.example.com</code></pre>
+        </div>
+      </article>
+
+      <!-- Crash recovery -->
+      <article class="card spotlight flex flex-col p-7" data-reveal>
+        <span class="feature-icon"><RefreshCw size={18} /></span>
+        <h3 class="mt-5 text-lg font-semibold text-white">Crash recovery</h3>
+        <p class="mt-2 text-sm leading-relaxed text-fg-muted">
+          A crashed server is restarted automatically, with a guard against restart loops. Servers that were running come
+          back when the node boots.
+        </p>
+        <div class="code-block mt-auto">
+          <pre class="text-[10.5px] leading-relaxed whitespace-pre-wrap"><code><span class="text-brand-300">photon@daemon~</span> <span class="text-warn">---------- Detected server process in a crashed state! ----------</span>
+<span class="text-brand-300">photon@daemon~</span> Exit code: 137
+<span class="text-brand-300">photon@daemon~</span> Out of memory: true</code></pre>
+        </div>
+      </article>
+
+      <!-- Backups & transfers -->
+      <article class="card spotlight flex flex-col overflow-hidden p-7 lg:col-span-2" data-reveal>
+        <div class="grid gap-8 md:grid-cols-[1fr_1.1fr]">
+          <div>
+            <span class="feature-icon"><Archive size={18} /></span>
+            <h3 class="mt-5 text-lg font-semibold text-white">Backups and transfers, streamed</h3>
+            <p class="mt-2 text-sm leading-relaxed text-fg-muted">
+              Backups go to local disk or to S3 with a streamed multipart upload. Servers move between nodes as a{" "}
+              <code class="text-fg">tar.gz</code> stream checked with SHA-256. Nothing is copied to an intermediate file.
+            </p>
+            <div class="mt-5 flex flex-wrap gap-1.5">
+              {archiveFormats.map((format) => <span class="chip h-6 font-mono text-[11px]">{format}</span>)}
+            </div>
+          </div>
+          <div class="code-block flex flex-col justify-center gap-5 p-5" data-transfer>
+            <div class="flex items-center justify-between gap-3 text-xs">
+              <span class="flex items-center gap-2 text-fg-muted"><span class="size-1.5 rounded-full bg-good"></span>node-01</span>
+              <ArrowRight size={14} class="text-brand-300" />
+              <span class="flex items-center gap-2 text-fg-muted"><span class="size-1.5 rounded-full bg-good"></span>node-02</span>
+            </div>
+            <div>
+              <div class="flex justify-between font-mono text-[11px] text-fg-subtle">
+                <span>survival-smp.tar.gz</span>
+                <span data-transfer-percent>0%</span>
+              </div>
+              <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-brand-950">
+                <div class="h-full w-0 rounded-full bg-gradient-to-r from-brand-600 to-brand-300" data-transfer-bar></div>
+              </div>
+            </div>
+            <p class="font-mono text-[11px] text-fg-subtle" data-transfer-status>Streaming archive to the destination…</p>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <p class="mt-10 text-center text-sm text-fg-muted" data-reveal>
+      Full feature list, configuration and API in the{' '}
+      <a
+        href={site.github.daemon}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="text-brand-300 underline decoration-brand-300/30 underline-offset-4 hover:decoration-brand-300"
+      >Photon Daemon README</a>.
+    </p>
+  </div>
+</section>
+
+<style>
+  @reference '../../styles/global.css';
+
+  .arch-node {
+    @apply relative rounded-2xl border border-line bg-surface p-5;
+  }
+  .arch-node-main {
+    @apply border-brand-600/40;
+    box-shadow: 0 0 80px -20px rgb(122 30 251 / 0.55);
+  }
+
+  /* Links between nodes: vertical on small screens, horizontal on large ones. */
+  .arch-link {
+    position: relative;
+    height: 4.5rem;
+    width: 2px;
+    margin-inline: auto;
+    background: linear-gradient(180deg, transparent, rgb(154 92 255 / 0.45), transparent);
+  }
+  .arch-label {
+    @apply absolute top-1/2 left-4 -translate-y-1/2 font-mono text-[10.5px] whitespace-nowrap text-fg-subtle;
+  }
+  .packet {
+    position: absolute;
+    left: 50%;
+    width: 6px;
+    height: 6px;
+    margin-left: -3px;
+    border-radius: 999px;
+    background: #d7bfff;
+    box-shadow: 0 0 12px 2px rgb(154 92 255 / 0.9);
+    animation: packet-v 2.2s linear infinite;
+  }
+  .packet-reverse {
+    animation-name: packet-v-reverse;
+  }
+  @keyframes packet-v {
+    from { top: 0%; opacity: 0; }
+    15%, 85% { opacity: 1; }
+    to { top: 100%; opacity: 0; }
+  }
+  @keyframes packet-v-reverse {
+    from { top: 100%; opacity: 0; }
+    15%, 85% { opacity: 1; }
+    to { top: 0%; opacity: 0; }
+  }
+
+  @media (width >= 64rem) {
+    .arch-link {
+      height: 2px;
+      width: auto;
+      margin-inline: 0;
+      background: linear-gradient(90deg, transparent, rgb(154 92 255 / 0.45), transparent);
+    }
+    .arch-label {
+      top: auto;
+      bottom: 0.75rem;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+    .packet {
+      top: 50%;
+      left: 0;
+      margin-left: 0;
+      margin-top: -3px;
+      animation-name: packet-h;
+    }
+    .packet-reverse {
+      animation-name: packet-h-reverse;
+    }
+    @keyframes packet-h {
+      from { left: 0%; opacity: 0; }
+      15%, 85% { opacity: 1; }
+      to { left: 100%; opacity: 0; }
+    }
+    @keyframes packet-h-reverse {
+      from { left: 100%; opacity: 0; }
+      15%, 85% { opacity: 1; }
+      to { left: 0%; opacity: 0; }
+    }
+  }
+
+  .feature-icon {
+    @apply grid size-10 place-items-center rounded-xl border border-brand-600/40 bg-brand-950 text-brand-200;
+  }
+
+  .code-block {
+    @apply overflow-hidden rounded-xl border border-line bg-canvas/70;
+  }
+  .code-block pre {
+    @apply scrollbar-none overflow-x-auto p-4 font-mono text-[11.5px] leading-relaxed text-fg-muted;
+  }
+  .code-title {
+    @apply flex items-center gap-1.5 border-b border-line px-4 py-2 font-mono text-[11px] text-fg-subtle;
+  }
+  .code-block :global(.k) {
+    @apply text-brand-300;
+  }
+  .code-block :global(.v) {
+    @apply text-aqua-400;
+  }
+  .code-block :global(.c) {
+    @apply text-fg-subtle;
+  }
+</style>
+
+<script>
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Counters read from cgroups.
+  const cgroups = document.querySelector<HTMLElement>('[data-cgroups]');
+  if (cgroups && !reducedMotion) {
+    const values = { mem: 1288490496, cpu: 8412337, net: 18234112 };
+    const cells = {
+      mem: cgroups.querySelector<HTMLElement>('[data-cg="mem"]')!,
+      cpu: cgroups.querySelector<HTMLElement>('[data-cg="cpu"]')!,
+      net: cgroups.querySelector<HTMLElement>('[data-cg="net"]')!,
+    };
+    let visible = false;
+    new IntersectionObserver(([entry]) => (visible = entry.isIntersecting)).observe(cgroups);
+    window.setInterval(() => {
+      if (!visible || document.hidden) return;
+      values.mem += Math.round((Math.random() - 0.48) * 4_000_000);
+      values.cpu += Math.round(40_000 + Math.random() * 90_000);
+      values.net += Math.round(2_000 + Math.random() * 30_000);
+      cells.mem.textContent = String(values.mem);
+      cells.cpu.textContent = String(values.cpu);
+      cells.net.textContent = String(values.net);
+    }, 1000);
+  }
+
+  // Transfer progress, looping.
+  const transfer = document.querySelector<HTMLElement>('[data-transfer]');
+  if (transfer) {
+    const bar = transfer.querySelector<HTMLElement>('[data-transfer-bar]')!;
+    const percent = transfer.querySelector<HTMLElement>('[data-transfer-percent]')!;
+    const status = transfer.querySelector<HTMLElement>('[data-transfer-status]')!;
+    const finish = () => {
+      bar.style.width = '100%';
+      percent.textContent = '100%';
+      status.textContent = 'Checksum verified · sha256 9f2c…e41a';
+      status.classList.add('text-good');
+    };
+    if (reducedMotion) {
+      finish();
+    } else {
+      let progress = 0;
+      let hold = 0; // ticks to keep the finished state on screen
+      let visible = false;
+      new IntersectionObserver(([entry]) => (visible = entry.isIntersecting)).observe(transfer);
+      window.setInterval(() => {
+        if (!visible || document.hidden) return;
+        if (hold > 0) {
+          hold -= 1;
+          return;
+        }
+        if (progress >= 100) {
+          progress = 0;
+          status.textContent = 'Streaming archive to the destination…';
+          status.classList.remove('text-good');
+        } else {
+          progress = Math.min(100, progress + 2 + Math.random() * 5);
+        }
+        if (progress >= 100) {
+          finish();
+          hold = 14;
+        } else {
+          bar.style.width = `${progress}%`;
+          percent.textContent = `${Math.floor(progress)}%`;
+        }
+      }, 160);
+    }
+  }
+</script>
