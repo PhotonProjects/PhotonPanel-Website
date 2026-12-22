@@ -1,5 +1,5 @@
 ---
-import { Plus } from '@lucide/astro';
+import { ChevronDown } from '@lucide/astro';
 import SectionHeading from '../ui/SectionHeading.astro';
 
 const faqs = [
@@ -30,29 +30,23 @@ const faqs = [
 ];
 ---
 
-<section id="faq" class="relative scroll-mt-20 py-28 sm:py-36" aria-labelledby="faq-title">
-  <div aria-hidden="true" class="hairline absolute inset-x-0 top-0"></div>
-  <div class="container-site grid gap-12 grid-cols-1 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
+<section id="faq" class="scroll-mt-16 border-t border-line py-20 sm:py-24" aria-labelledby="faq-title">
+  <div class="container-site">
     <SectionHeading
       id="faq-title"
-      align="left"
-      eyebrow="FAQ"
-      title="Questions"
+      title="Frequently asked questions"
       description="Something missing? Ask it on GitHub, the answer will probably end up here."
-      class="lg:sticky lg:top-28 lg:self-start"
     />
 
-    <div class="divide-y divide-line border-y border-line" data-reveal-stagger="60">
+    <div class="mx-auto mt-12 max-w-3xl space-y-3" data-reveal-stagger="40">
       {
         faqs.map((item) => (
-          <details name="faq" class="faq group" data-reveal>
-            <summary class="flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-left font-medium text-white transition-colors hover:text-brand-200 [&::-webkit-details-marker]:hidden">
+          <details name="faq" class="faq group card" data-reveal>
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-6 px-5 py-4 text-left font-medium text-white [&::-webkit-details-marker]:hidden">
               {item.q}
-              <span class="grid size-7 shrink-0 place-items-center rounded-lg border border-line-strong text-fg-muted transition-colors duration-300 group-open:border-brand-600/60 group-open:text-brand-200">
-                <Plus size={14} class="transition-transform duration-300 group-open:rotate-45" />
-              </span>
+              <ChevronDown size={18} class="shrink-0 text-fg-subtle transition-transform duration-200 group-open:rotate-180" />
             </summary>
-            <p class="pr-12 pb-6 text-sm leading-relaxed text-fg-muted">{item.a}</p>
+            <p class="px-5 pb-5 text-[0.9375rem] leading-relaxed text-fg-muted">{item.a}</p>
           </details>
         ))
       }
@@ -61,21 +55,18 @@ const faqs = [
 </section>
 
 <style>
-  /* Animate the opening where the browser supports it. */
+  /* Open smoothly where the browser supports it. */
   .faq {
     interpolate-size: allow-keywords;
   }
   .faq::details-content {
     height: 0;
     overflow: clip;
-    opacity: 0;
     transition:
-      height 0.45s var(--ease-out-expo),
-      opacity 0.45s ease,
-      content-visibility 0.45s allow-discrete;
+      height 0.25s ease,
+      content-visibility 0.25s allow-discrete;
   }
   .faq[open]::details-content {
     height: auto;
-    opacity: 1;
   }
 </style>

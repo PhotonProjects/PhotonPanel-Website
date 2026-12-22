@@ -1,16 +1,15 @@
 ---
 /**
  * Photon logo mark, redrawn as SVG from the official PNG so it stays sharp
- * at every size and its four arrows can be animated independently.
+ * at every size.
  */
 interface Props {
   size?: number;
   class?: string;
-  animate?: boolean;
   title?: string;
 }
 
-const { size = 28, class: className, animate = false, title } = Astro.props;
+const { size = 28, class: className, title } = Astro.props;
 
 // Top-left quadrant; the three others are mirrors of it.
 const d = 'M0 12A12 12 0 0 1 12 0H44.5V14.5H25.5L44 33L33 44L14.5 25.5V44.5H0Z';
@@ -21,13 +20,13 @@ const d = 'M0 12A12 12 0 0 1 12 0H44.5V14.5H25.5L44 33L33 44L14.5 25.5V44.5H0Z';
   width={size}
   height={size}
   fill="currentColor"
-  class:list={['logo-mark shrink-0 overflow-visible text-brand-600', animate && 'logo-mark--animate', className]}
+  class:list={['shrink-0 text-brand-600', className]}
   role={title ? 'img' : undefined}
   aria-hidden={title ? undefined : 'true'}
 >
   {title && <title>{title}</title>}
-  <g class="q q-tl"><path d={d}></path></g>
-  <g class="q q-tr"><path d={d} transform="matrix(-1 0 0 1 104 0)"></path></g>
-  <g class="q q-bl"><path d={d} transform="matrix(1 0 0 -1 0 104)"></path></g>
-  <g class="q q-br"><path d={d} transform="matrix(-1 0 0 -1 104 104)"></path></g>
+  <path d={d}></path>
+  <path d={d} transform="matrix(-1 0 0 1 104 0)"></path>
+  <path d={d} transform="matrix(1 0 0 -1 0 104)"></path>
+  <path d={d} transform="matrix(-1 0 0 -1 104 104)"></path>
 </svg>

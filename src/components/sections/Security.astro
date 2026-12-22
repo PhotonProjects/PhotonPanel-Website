@@ -34,110 +34,28 @@ const items = [
     text: 'The configuration is written atomically with mode 0600. Secrets are masked in logs and diagnostics, and egg placeholders never expose the node token.',
   },
 ];
-
-// Requests the daemon refuses, shown in a loop. Illustrative wording.
-const attempts = [
-  { request: 'GET files/contents?file=../../etc/shadow', result: 'path escapes the server volume' },
-  { request: 'POST files/pull url=http://169.254.169.254/', result: 'cloud metadata address refused' },
-  { request: 'WS  /api/servers/4f1c…/ws (revoked token)', result: 'token revoked, connection closed' },
-  { request: 'decompress modpack.zip → ../../root/.ssh/', result: 'archive entry outside the volume' },
-  { request: 'ssh -p 2022 jane.4f1c9b2e@node-01 bash', result: 'no shell, exec or forwarding' },
-  { request: 'POST files/pull url=http://10.0.0.12/admin', result: 'private address refused' },
-];
 ---
 
-<section id="security" class="relative scroll-mt-20 py-28 sm:py-36" aria-labelledby="security-title">
-  <div aria-hidden="true" class="hairline absolute inset-x-0 top-0"></div>
-  <div class="container-site grid items-start gap-14 grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
-    <div class="lg:sticky lg:top-28">
-      <SectionHeading
-        id="security-title"
-        align="left"
-        eyebrow="Security"
-        title="Safe by default"
-        description="The daemon runs with root privileges on your node, so it is built to refuse first. File access, downloads, tokens and SFTP sessions are checked without anything to configure."
-      />
+<section id="security" class="scroll-mt-16 border-t border-line py-20 sm:py-24" aria-labelledby="security-title">
+  <div class="container-site">
+    <SectionHeading
+      id="security-title"
+      title="Safe by default"
+      description="The daemon runs with root privileges on your node, so it is built to refuse first. File access, downloads, tokens and SFTP sessions are checked without anything to configure."
+    />
 
-      <div class="card mt-10 overflow-hidden" data-reveal data-attempts>
-        <div class="flex h-10 items-center justify-between border-b border-line px-4 text-xs">
-          <span class="flex items-center gap-2 text-fg-muted">
-            <span class="size-1.5 animate-pulse rounded-full bg-bad"></span> Refused requests
-          </span>
-          <span class="text-fg-subtle">illustration</span>
-        </div>
-        <ol class="relative h-[17.5rem] space-y-0 overflow-hidden p-4 font-mono text-[11px]" data-attempt-list aria-label="Examples of requests refused by Photon Daemon">
-          {
-            attempts.map((a, i) => (
-              <li class:list={['attempt', i < 4 && 'is-shown']} data-attempt>
-                <div class="truncate text-fg-muted">{a.request}</div>
-                <div class="mt-1 flex items-center gap-2 text-red-300">
-                  <span class="grid size-3.5 place-items-center rounded-sm bg-bad/20 text-[9px] leading-none text-bad" aria-hidden="true">
-                    ✕
-                  </span>
-                  {a.result}
-                </div>
-              </li>
-            ))
-          }
-        </ol>
-      </div>
-    </div>
-
-    <ul class="grid gap-4 sm:grid-cols-2" data-reveal-stagger="70">
+    <ul class="mt-12 grid grid-cols-1 gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-3" data-reveal-stagger="50">
       {
-        items.map((item) => (
-          <li class="card spotlight p-6" data-reveal>
-            <span class="grid size-10 place-items-center rounded-xl border border-brand-600/40 bg-brand-950 text-brand-200">
-              <item.icon size={18} />
-            </span>
-            <h3 class="mt-5 font-semibold text-white">{item.title}</h3>
-            <p class="mt-2 text-sm leading-relaxed text-fg-muted">{item.text}</p>
+        items.map(({ icon: Icon, title, text }) => (
+          <li class="border-t border-line-strong pt-6" data-reveal>
+            <h3 class="flex items-center gap-2.5 font-semibold text-white">
+              <Icon size={18} class="shrink-0 text-brand-300" />
+              {title}
+            </h3>
+            <p class="mt-2.5 text-[0.9375rem] leading-relaxed text-fg-muted">{text}</p>
           </li>
         ))
       }
     </ul>
   </div>
 </section>
-
-<style>
-  .attempt {
-    display: none;
-    padding-block: 0.6rem;
-    border-bottom: 1px solid var(--color-line);
-  }
-  .attempt:last-child {
-    border-bottom: 0;
-  }
-  .attempt.is-shown {
-    display: block;
-  }
-  .attempt.is-entering {
-    animation: attempt-in 0.6s var(--ease-out-expo) both;
-  }
-  @keyframes attempt-in {
-    from {
-      opacity: 0;
-      transform: translateY(10px);
-      background-color: rgb(239 68 68 / 0.08);
-    }
-  }
-</style>
-
-<script>
-  // Rotate through the refused requests: the oldest leaves, a new one arrives.
-  const list = document.querySelector<HTMLElement>('[data-attempt-list]');
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (list && !reducedMotion) {
-    let visible = false;
-    new IntersectionObserver(([entry]) => (visible = entry.isIntersecting)).observe(list);
-    window.setInterval(() => {
-      if (!visible || document.hidden) return;
-      const first = list.querySelector<HTMLElement>('[data-attempt].is-shown')!;
-      const hidden = list.querySelector<HTMLElement>('[data-attempt]:not(.is-shown)')!;
-      first.classList.remove('is-shown', 'is-entering');
-      list.append(first); // keeps the hidden ones in order after it
-      hidden.classList.add('is-shown', 'is-entering');
-      list.append(hidden);
-    }, 2200);
-  }
-</script>
