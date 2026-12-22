@@ -16,30 +16,16 @@ const figures = [
 ];
 ---
 
-<section id="top" class="relative pt-10 pb-24 sm:pt-16 sm:pb-32 lg:pt-20">
-
+<section id="top" class="relative pt-14 pb-24 sm:pt-20 sm:pb-32 lg:pt-24">
   <div class="container-site relative">
     <div class="grid grid-cols-1 items-end gap-12 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:gap-16">
       <div>
-        <a
-          href="#roadmap"
-          class="intro group inline-flex max-w-full items-center gap-2.5 rounded-full border border-line-strong bg-surface py-1 pr-3 pl-1 text-sm text-fg-muted transition-colors hover:border-[#48474a] hover:text-white"
-          style="--i: 0"
-        >
-          <span class="shrink-0 rounded-full bg-active px-2 py-0.5 text-xs font-semibold whitespace-nowrap text-brand-200">Early preview</span>
-          <span class="truncate">
-            <span class="hidden sm:inline">Photon is in active development</span>
-            <span class="sm:hidden">In active development</span>
-          </span>
-          <ArrowRight size={14} class="icon-arrow transition-transform duration-300 group-hover:translate-x-0.5" />
-        </a>
-
-        <h1 class="mt-7 text-[2.125rem] leading-[1.06] font-bold tracking-[-0.035em] sm:text-[3rem] lg:text-[3.5rem]">
+        <h1 class="text-[2.125rem] leading-[1.06] font-bold tracking-[-0.035em] sm:text-[3rem] lg:text-[3.5rem]">
           <span class="sr-only">Photon Panel. One panel for your {kinds.join(', ')}.</span>
           <span aria-hidden="true">
-            <span class="intro block text-brand-400" style="--i: 1">Photon Panel</span>
-            <span class="intro block text-white" style="--i: 2">One panel for your</span>
-            <span class="intro rotator text-white" style="--i: 3" data-rotator>
+            <span class="intro block text-brand-400" style="--i: 0">Photon Panel</span>
+            <span class="intro block text-white" style="--i: 1">One panel for your</span>
+            <span class="intro rotator text-white" style="--i: 2" data-rotator>
               {
                 kinds.map((kind, i) => (
                   <span class:list={[i === 0 && 'is-active']}>
@@ -51,12 +37,12 @@ const figures = [
           </span>
         </h1>
 
-        <p class="intro mt-6 max-w-xl text-lg leading-snug font-medium text-fg-muted sm:text-[1.25rem]" style="--i: 4">
+        <p class="intro mt-6 max-w-xl text-lg leading-snug font-medium text-fg-muted sm:text-[1.25rem]" style="--i: 3">
           A free, open-source control panel built from modules. Enable what you need, and your machines only run what you
           use.
         </p>
 
-        <div class="intro mt-8 flex flex-wrap gap-3" style="--i: 5">
+        <div class="intro mt-8 flex flex-wrap gap-3" style="--i: 4">
           <a href="#install" class="btn btn-primary">
             Get started <ArrowRight size={16} class="icon-arrow" />
           </a>
@@ -65,12 +51,12 @@ const figures = [
           </a>
         </div>
 
-        <div class="intro mt-6 max-w-lg" style="--i: 6">
+        <div class="intro mt-6 max-w-lg" style="--i: 5">
           <CopyCommand command={site.install.command} label="Copy the install command" />
         </div>
       </div>
 
-      <dl class="intro grid grid-cols-2 gap-px overflow-hidden rounded-[0.625rem] border border-line bg-line" style="--i: 5">
+      <dl class="intro grid grid-cols-2 gap-px overflow-hidden rounded-[0.625rem] border border-line bg-line" style="--i: 4">
         {
           figures.map((figure) => (
             <div class="flex flex-col bg-canvas p-5 sm:p-6">
