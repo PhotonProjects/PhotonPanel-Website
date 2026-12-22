@@ -5,107 +5,85 @@ import GitHubIcon from './ui/GitHubIcon.astro';
 import { nav, site } from '../config/site';
 ---
 
-<header id="site-header" class="group/header fixed inset-x-0 top-0 z-50" data-scrolled="false">
-  <div class="container-site">
-    <div
-      class="relative mt-3 flex h-14 items-center justify-between gap-4 rounded-2xl border border-transparent pr-2 pl-4 transition-[background-color,border-color,box-shadow,backdrop-filter] duration-500 group-data-[scrolled=true]/header:border-line group-data-[scrolled=true]/header:bg-surface/75 group-data-[scrolled=true]/header:shadow-[0_12px_40px_-12px_rgb(0_0_0/0.8)] group-data-[scrolled=true]/header:backdrop-blur-xl"
-    >
-      <a href="/" class="logo-link rounded-lg" aria-label={`${site.name}, home`}>
-        <Logo size={26} class="text-[1.05rem]" />
-      </a>
+<header id="site-header" class="sticky top-0 z-50 border-b border-line bg-canvas/90 backdrop-blur-md">
+  <div class="container-site relative flex h-16 items-center justify-between gap-6">
+    <a href="/" class="rounded-md" aria-label={`${site.name}, home`}>
+      <Logo size={24} class="text-[1rem]" />
+    </a>
 
-      <nav aria-label="Main" class="hidden md:block">
-        <ul class="flex items-center gap-1">
-          {
-            nav.map((item) => (
-              <li>
-                <a
-                  href={item.href}
-                  data-nav-link
-                  class="relative rounded-lg px-3 py-2 text-sm text-fg-muted transition-colors hover:text-white aria-[current=true]:text-white"
-                >
-                  {item.label}
-                  <span
-                    aria-hidden="true"
-                    class="nav-indicator absolute inset-x-3 -bottom-px h-px scale-x-0 bg-gradient-to-r from-transparent via-brand-400 to-transparent transition-transform duration-500"
-                  />
-                </a>
-              </li>
-            ))
-          }
-        </ul>
-      </nav>
+    <nav aria-label="Main" class="ml-auto hidden md:block">
+      <ul class="flex items-center gap-1">
+        {
+          nav.map((item) => (
+            <li>
+              <a
+                href={item.href}
+                data-nav-link
+                class="rounded-md px-3 py-2 text-sm font-medium text-fg-muted transition-colors hover:text-white aria-[current=true]:text-brand-300"
+              >
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
 
-      <div class="flex items-center gap-2">
-        <a
-          href={site.github.org}
-          class="btn btn-ghost btn-sm hidden px-2.5 sm:inline-flex"
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="Photon Panel on GitHub"
-        >
-          <GitHubIcon size={17} />
-        </a>
-        <a href="/#install" class="btn btn-primary btn-sm hidden sm:inline-flex">Get started</a>
-
-        <button
-          type="button"
-          class="btn btn-ghost btn-sm px-2.5 md:hidden"
-          aria-controls="mobile-menu"
-          aria-expanded="false"
-          aria-label="Open menu"
-          data-menu-toggle
-        >
-          <Menu size={18} class="menu-open" />
-          <X size={18} class="menu-close hidden" />
-        </button>
-      </div>
-
-      <div
-        id="mobile-menu"
-        class="absolute inset-x-0 top-[calc(100%+0.5rem)] hidden rounded-2xl border border-line bg-surface/95 p-2 shadow-2xl backdrop-blur-xl md:hidden"
+    <div class="flex items-center gap-2 md:border-l md:border-line md:pl-4">
+      <a
+        href={site.github.org}
+        class="hidden items-center gap-1.5 rounded-md px-2 py-2 text-sm font-medium text-fg-muted transition-colors hover:text-white sm:flex"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Photon Panel on GitHub"
       >
-        <ul class="flex flex-col">
-          {
-            nav.map((item) => (
-              <li>
-                <a href={item.href} class="block rounded-xl px-4 py-3 text-[0.95rem] text-fg-muted hover:bg-white/5 hover:text-white">
-                  {item.label}
-                </a>
-              </li>
-            ))
-          }
-        </ul>
-        <div class="mt-2 grid grid-cols-2 gap-2 border-t border-line p-2 pt-4">
-          <a href={site.github.org} class="btn btn-ghost btn-sm" target="_blank" rel="noopener noreferrer">
-            <GitHubIcon size={16} /> GitHub
-          </a>
-          <a href="/#install" class="btn btn-primary btn-sm">Get started</a>
-        </div>
+        <GitHubIcon size={18} />
+      </a>
+      <a href="/#install" class="btn btn-primary btn-sm hidden sm:inline-flex">Get started</a>
+
+      <button
+        type="button"
+        class="btn btn-secondary btn-sm px-2.5 md:hidden"
+        aria-controls="mobile-menu"
+        aria-expanded="false"
+        aria-label="Open menu"
+        data-menu-toggle
+      >
+        <Menu size={18} class="menu-open" />
+        <X size={18} class="menu-close hidden" />
+      </button>
+    </div>
+
+    <div
+      id="mobile-menu"
+      class="absolute inset-x-4 top-[calc(100%+0.5rem)] hidden rounded-lg border border-line bg-surface p-2 shadow-xl md:hidden"
+    >
+      <ul class="flex flex-col">
+        {
+          nav.map((item) => (
+            <li>
+              <a href={item.href} class="block rounded-md px-3 py-2.5 text-[0.95rem] text-fg-muted hover:bg-surface-2 hover:text-white">
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <div class="mt-2 grid grid-cols-2 gap-2 border-t border-line p-2 pt-3">
+        <a href={site.github.org} class="btn btn-secondary btn-sm" target="_blank" rel="noopener noreferrer">
+          <GitHubIcon size={16} /> GitHub
+        </a>
+        <a href="/#install" class="btn btn-primary btn-sm">Get started</a>
       </div>
     </div>
   </div>
 </header>
-
-<style>
-  [data-nav-link][aria-current='true'] .nav-indicator {
-    transform: scaleX(1);
-  }
-</style>
 
 <script>
   const header = document.getElementById('site-header')!;
   const toggle = header.querySelector<HTMLButtonElement>('[data-menu-toggle]')!;
   const menu = document.getElementById('mobile-menu')!;
 
-  // Glass background once the page is scrolled.
-  const onScroll = () => {
-    header.dataset.scrolled = String(window.scrollY > 12);
-  };
-  onScroll();
-  window.addEventListener('scroll', onScroll, { passive: true });
-
-  // Mobile menu.
   const setMenu = (open: boolean) => {
     menu.classList.toggle('hidden', !open);
     toggle.setAttribute('aria-expanded', String(open));
@@ -126,7 +104,6 @@ import { nav, site } from '../config/site';
   const sections = links
     .map((link) => document.querySelector<HTMLElement>(link.hash))
     .filter((section): section is HTMLElement => section !== null);
-
   const observer = new IntersectionObserver(
     (entries) => {
       for (const entry of entries) {
