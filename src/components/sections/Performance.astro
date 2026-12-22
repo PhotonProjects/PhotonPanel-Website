@@ -18,19 +18,51 @@ function niceMax(value: number) {
 const max = niceMax(Math.max(...initial.values));
 const order = [...initial.values.keys()].sort((a, b) => initial.values[a] - initial.values[b]);
 const ticks = [0, 0.25, 0.5, 0.75, 1];
+
+// Headline ratios against Pterodactyl Wings, the lightest Go daemon on these metrics.
+const ratioOf = (id: string, label: string) => {
+  const metric = metrics.find((m) => m.id === id)!;
+  const [photon, wings] = metric.values;
+  return { ratio: (wings / photon).toFixed(1), label, detail: `${photon} vs ${wings} ${metric.unit}` };
+};
+const ratios = [
+  ratioOf('rss-load', 'less memory under load'),
+  ratioOf('rss-idle', 'less memory at idle'),
+  ratioOf('binary', 'smaller binary'),
+];
 const fmtTick = (v: number, unit: string) => (unit === '%' ? `${+v.toFixed(2)}%` : `${+v.toFixed(1)}`);
 ---
 
-<section id="performance" class="scroll-mt-16 border-t border-line py-20 sm:py-24" aria-labelledby="performance-title">
+<section id="performance" class="section-rule scroll-mt-16 py-24 sm:py-32" aria-labelledby="performance-title">
   <div class="container-site">
     <SectionHeading
       id="performance-title"
+      index="03"
+      label="Performance"
+      align="split"
       title="Measured, not promised"
       description="Photon Daemon was benchmarked against the three Go daemons of the ecosystem: Pterodactyl Wings, Pelican Wings and FeatherWings. Same machine, same mock panel, one after the other."
     />
 
+    <dl class="mt-14 grid grid-cols-1 gap-px overflow-hidden rounded-[0.625rem] border border-line bg-line sm:grid-cols-3" data-reveal>
+      {
+        ratios.map((item) => (
+          <div class="flex flex-col bg-canvas p-6 sm:p-7">
+            <dt class="order-2 mt-2 text-[0.9375rem] text-fg-muted">
+              {item.label}
+              <span class="mt-1 block font-mono text-xs text-fg-subtle">{item.detail}</span>
+            </dt>
+            <dd class="order-1 text-5xl leading-none font-bold tracking-tight text-white">
+              <span data-count={item.ratio} data-decimals="1">{item.ratio}</span><span class="text-brand-400">×</span>
+            </dd>
+          </div>
+        ))
+      }
+    </dl>
+    <p class="mt-3 text-xs text-fg-subtle" data-reveal>Compared with Pterodactyl Wings, the lightest of the Go daemons on these three metrics.</p>
+
     <div
-      class="card mt-12 p-5 sm:p-8"
+      class="card mt-10 p-5 sm:p-8"
       data-reveal
       data-bench
       data-row={ROW}

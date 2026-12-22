@@ -36,26 +36,53 @@ const items = [
 ];
 ---
 
-<section id="security" class="scroll-mt-16 border-t border-line py-20 sm:py-24" aria-labelledby="security-title">
+<section id="security" class="section-rule scroll-mt-16 py-24 sm:py-32" aria-labelledby="security-title">
   <div class="container-site">
     <SectionHeading
       id="security-title"
+      index="04"
+      label="Security"
+      align="split"
       title="Safe by default"
       description="The daemon runs with root privileges on your node, so it is built to refuse first. File access, downloads, tokens and SFTP sessions are checked without anything to configure."
     />
 
-    <ul class="mt-12 grid grid-cols-1 gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-3" data-reveal-stagger="50">
+    <ul class="mt-14 grid grid-cols-1 gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-3" data-reveal-stagger="60">
       {
-        items.map(({ icon: Icon, title, text }) => (
-          <li class="border-t border-line-strong pt-6" data-reveal>
-            <h3 class="flex items-center gap-2.5 font-semibold text-white">
-              <Icon size={18} class="shrink-0 text-brand-300" />
-              {title}
-            </h3>
-            <p class="mt-2.5 text-[0.9375rem] leading-relaxed text-fg-muted">{text}</p>
+        items.map(({ icon: Icon, title, text }, i) => (
+          <li class="security-item group relative border-t border-line-strong pt-6" data-reveal>
+            <div class="flex items-center justify-between gap-3">
+              <h3 class="flex items-center gap-2.5 font-semibold text-white">
+                <Icon size={18} class="shrink-0 text-brand-300" />
+                {title}
+              </h3>
+              <span class="font-mono text-xs text-fg-subtle transition-colors group-hover:text-brand-300" aria-hidden="true">
+                {String(i + 1).padStart(2, '0')}
+              </span>
+            </div>
+            <p class="mt-3 text-[0.9375rem] leading-relaxed text-fg-muted">{text}</p>
           </li>
         ))
       }
     </ul>
   </div>
 </section>
+
+<style>
+  /* A brand line runs along the top border on hover. */
+  .security-item::before {
+    content: '';
+    position: absolute;
+    top: -1px;
+    left: 0;
+    height: 1px;
+    width: 100%;
+    background-color: var(--color-brand-500);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    transition: transform 0.6s var(--ease-out-expo);
+  }
+  .security-item:hover::before {
+    transform: scaleX(1);
+  }
+</style>
