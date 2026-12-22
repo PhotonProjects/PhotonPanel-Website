@@ -1,0 +1,83 @@
+---
+import { Check, Copy } from '@lucide/astro';
+
+interface Props {
+  command: string;
+  class?: string;
+  label?: string;
+}
+
+const { command, class: className, label = 'Copy command' } = Astro.props;
+
+// Light syntax colouring: program names, flags, URLs and pipes.
+type Token = { text: string; kind: 'cmd' | 'flag' | 'url' | 'pipe' | 'text' };
+const programs = new Set(['curl', 'sudo', 'bash', 'wget', 'sh', 'photon-daemon', 'systemctl']);
+let expectProgram = true;
+const tokens: Token[] = command.split(/(\s+)/).map((text) => {
+  if (/^\s+$/.test(text)) return { text, kind: 'text' };
+  if (text === '|' || text === '&&') {
+    expectProgram = true;
+    return { text, kind: 'pipe' };
+  }
+  if (text.startsWith('-')) return { text, kind: 'flag' };
+  if (/^https?:\/\//.test(text)) return { text, kind: 'url' };
+  if (expectProgram || programs.has(text)) {
+    expectProgram = text === 'sudo';
+    return { text, kind: 'cmd' };
+  }
+  return { text, kind: 'text' };
+});
+
+const colors: Record<Token['kind'], string> = {
+  cmd: 'text-brand-300',
+  flag: 'text-fg-subtle',
+  url: 'text-fg',
+  pipe: 'text-fg-subtle',
+  text: 'text-fg-muted',
+};
+---
+
+<div
+  class:list={[
+    'copy-command group relative flex h-12 max-w-full items-center gap-3 rounded-xl border border-line-strong bg-surface/80 pr-1.5 pl-4 font-mono text-[0.8125rem] shadow-[0_10px_30px_-12px_rgb(0_0_0/0.9)] backdrop-blur-md transition-colors hover:border-[#48474a]',
+    className,
+  ]}
+>
+  <span class="text-brand-400 select-none" aria-hidden="true">$</span>
+  <code class="scrollbar-none overflow-x-auto whitespace-nowrap">
+    {tokens.map((token) => <span class={colors[token.kind]}>{token.text}</span>)}
+  </code>
+  <button
+    type="button"
+    class="ml-auto grid size-9 shrink-0 place-items-center rounded-lg text-fg-muted transition-colors hover:bg-white/7 hover:text-white"
+    data-copy={command}
+    aria-label={label}
+  >
+    <Copy size={16} class="copy-idle" />
+    <Check size={16} class="copy-done hidden text-good" />
+  </button>
+  <span class="sr-only" aria-live="polite" data-copy-status></span>
+</div>
+
+<script>
+  document.addEventListener('click', async (event) => {
+    const button = (event.target as Element).closest<HTMLButtonElement>('[data-copy]');
+    if (!button) return;
+    const text = button.dataset.copy ?? '';
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      return; // Clipboard unavailable (insecure context): the command stays selectable.
+    }
+    const root = button.parentElement!;
+    const status = root.querySelector('[data-copy-status]');
+    button.querySelector('.copy-idle')?.classList.add('hidden');
+    button.querySelector('.copy-done')?.classList.remove('hidden');
+    if (status) status.textContent = 'Copied to clipboard';
+    window.setTimeout(() => {
+      button.querySelector('.copy-idle')?.classList.remove('hidden');
+      button.querySelector('.copy-done')?.classList.add('hidden');
+      if (status) status.textContent = '';
+    }, 1800);
+  });
+</script>
