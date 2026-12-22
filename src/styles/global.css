@@ -46,17 +46,6 @@
 /* -------------------------------------------------------------------------- */
 /* Base                                                                       */
 /* -------------------------------------------------------------------------- */
-/* Width of the page frame: the content column and its rails. */
-:root {
-  --frame-gap: 0rem;
-  --frame-w: min(100% - 2 * var(--frame-gap), 76rem);
-}
-@media (width >= 64rem) {
-  :root {
-    --frame-gap: 1.5rem;
-  }
-}
-
 @layer base {
   html {
     color-scheme: dark;
@@ -109,7 +98,8 @@
 /* Utilities                                                                  */
 /* -------------------------------------------------------------------------- */
 @utility container-site {
-  width: var(--frame-w);
+  width: 100%;
+  max-width: 76rem;
   margin-inline: auto;
   padding-inline: 1.25rem;
   @media (width >= 40rem) {
@@ -118,15 +108,6 @@
   @media (width >= 64rem) {
     padding-inline: 2.5rem;
   }
-}
-
-/* Faint line grid, faded out towards the edges. Used behind the hero and the call to action. */
-@utility bg-lines {
-  background-image:
-    linear-gradient(to right, rgb(255 255 255 / 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(255 255 255 / 0.045) 1px, transparent 1px);
-  background-size: 56px 56px;
-  mask-image: radial-gradient(ellipse 70% 60% at 50% 0%, #000 30%, transparent 100%);
 }
 
 @utility scrollbar-none {
@@ -177,47 +158,20 @@
     background-color: var(--color-brand-500);
   }
 
-  /* Vertical rails along the page frame, from 64rem. */
-  .page-rails {
-    position: relative;
-  }
-  @media (width >= 64rem) {
-    .page-rails::before {
-      content: '';
-      position: absolute;
-      inset-block: 0;
-      left: 50%;
-      width: var(--frame-w);
-      translate: -50% 0;
-      border-inline: 1px solid var(--color-line);
-      pointer-events: none;
-    }
-  }
-
-  /* Horizontal rule between sections, with a "+" where it crosses the rails. */
-  .section-rule {
-    position: relative;
-    border-top: 1px solid var(--color-line);
-  }
-  @media (width >= 64rem) {
-    .section-rule::before,
-    .section-rule::after {
-      content: '';
-      position: absolute;
-      top: -6px;
-      width: 11px;
-      height: 11px;
-      background:
-        linear-gradient(var(--color-fg-subtle), var(--color-fg-subtle)) center / 1px 100% no-repeat,
-        linear-gradient(var(--color-fg-subtle), var(--color-fg-subtle)) center / 100% 1px no-repeat;
-      pointer-events: none;
-    }
-    .section-rule::before {
-      left: calc((100% - var(--frame-w)) / 2 - 5px);
-    }
-    .section-rule::after {
-      right: calc((100% - var(--frame-w)) / 2 - 5px);
-    }
+  /* Line between two sections, fading out at both ends. */
+  .section-separator {
+    display: block;
+    width: min(100% - 2.5rem, 71rem);
+    height: 1px;
+    margin: 0 auto;
+    border: 0;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      #3d3c40 18%,
+      #3d3c40 82%,
+      transparent
+    );
   }
 
   /* Tinted square holding a card icon. */

@@ -6,9 +6,7 @@ import LogoMark from '../ui/LogoMark.astro';
 import { site } from '../../config/site';
 ---
 
-<section class="section-rule relative overflow-hidden py-24 sm:py-32" aria-labelledby="cta-title">
-  <div aria-hidden="true" class="cta-lines bg-lines pointer-events-none absolute inset-y-0 left-1/2 w-[var(--frame-w)] -translate-x-1/2"></div>
-
+<section class="py-24 sm:py-32" aria-labelledby="cta-title">
   <div class="container-site relative text-center">
     <div class="cta-logo mx-auto w-fit" data-reveal>
       <LogoMark size={64} />
@@ -35,10 +33,6 @@ import { site } from '../../config/site';
 </section>
 
 <style>
-  .cta-lines {
-    mask-image: radial-gradient(ellipse 55% 65% at 50% 45%, #000 10%, transparent 100%);
-  }
-
   /* The four arrows of the logo come together when it scrolls into view,
      and spread out a little on hover. */
   :global(.cta-logo g) {

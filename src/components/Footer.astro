@@ -1,6 +1,7 @@
 ---
 import { ArrowUpRight } from '@lucide/astro';
 import Logo from './ui/Logo.astro';
+import Separator from './ui/Separator.astro';
 import GitHubIcon from './ui/GitHubIcon.astro';
 import { nav, site } from '../config/site';
 
@@ -23,7 +24,8 @@ const columns = [
 ];
 ---
 
-<footer class="section-rule">
+<footer>
+  <Separator />
   <div class="container-site grid grid-cols-1 gap-12 py-14 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]">
     <div class="max-w-sm">
       <a href="/" class="inline-block rounded-md" aria-label={`${site.name}, home`}>
