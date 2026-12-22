@@ -1,0 +1,114 @@
+---
+import { ArrowUpRight } from '@lucide/astro';
+import SectionHeading from '../ui/SectionHeading.astro';
+import { site } from '../../config/site';
+
+type Status = 'In development' | 'Planned';
+
+const milestones: { title: string; text: string; status: Status }[] = [
+  {
+    title: 'Photon Daemon',
+    text: 'The Rust node daemon: containers, console, SFTP, backups and transfers, compatible with the Wings protocol.',
+    status: 'In development',
+  },
+  {
+    title: 'Panel core',
+    text: 'The web interface, users, permissions and nodes, and the module system everything else plugs into.',
+    status: 'In development',
+  },
+  {
+    title: 'Game servers module',
+    text: 'The first module, built on Photon Daemon. The dashboard you saw at the top of this page.',
+    status: 'In development',
+  },
+  {
+    title: 'Virtual machines module',
+    text: 'Create and manage VPS from the same panel, with their own resources and IP addresses.',
+    status: 'Planned',
+  },
+  {
+    title: 'Web hosting module',
+    text: 'Websites, domains, databases and TLS certificates, without a second control panel.',
+    status: 'Planned',
+  },
+];
+---
+
+<section id="roadmap" class="relative scroll-mt-20 py-28 sm:py-36" aria-labelledby="roadmap-title">
+  <div aria-hidden="true" class="hairline absolute inset-x-0 top-0"></div>
+  <div class="container-site">
+    <SectionHeading
+      id="roadmap-title"
+      eyebrow="Roadmap"
+      title="Built one layer at a time"
+      description="Photon is in active development. The daemon comes first, then the panel and its modules, in this order."
+    />
+
+    <ol class="roadmap relative mt-16 grid gap-6 lg:grid-cols-5 lg:gap-4" data-reveal-stagger="110">
+      <span aria-hidden="true" class="track-line absolute"></span>
+      {
+        milestones.map((m) => (
+          <li class="relative pl-12 lg:pt-12 lg:pl-0" data-reveal>
+            <span
+              aria-hidden="true"
+              class:list={[
+                'dot absolute top-1 left-2 grid size-5 place-items-center rounded-full border lg:top-0 lg:left-0',
+                m.status === 'In development' ? 'border-brand-400 bg-brand-950' : 'border-line-strong bg-canvas',
+              ]}
+            >
+              {m.status === 'In development' && <span class="size-2 animate-pulse rounded-full bg-brand-300" />}
+            </span>
+            <div class="card h-full p-5">
+              <span
+                class:list={[
+                  'chip h-5 px-2 text-[11px]',
+                  m.status === 'In development' && 'border-brand-600/50 bg-brand-600/10 text-brand-200',
+                ]}
+              >
+                {m.status}
+              </span>
+              <h3 class="mt-4 font-semibold text-white">{m.title}</h3>
+              <p class="mt-2 text-sm leading-relaxed text-fg-muted">{m.text}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+
+    <p class="mt-10 text-center text-sm text-fg-muted" data-reveal>
+      An idea for a module?{' '}
+      <a
+        href={`${site.github.org}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex items-center gap-0.5 text-brand-300 underline decoration-brand-300/30 underline-offset-4 hover:decoration-brand-300"
+      >
+        Tell us on GitHub <ArrowUpRight size={13} />
+      </a>
+    </p>
+  </div>
+</section>
+
+<style>
+  /* Vertical line on small screens, horizontal on large ones.
+     Solid over the milestones in development, dashed over the planned ones. */
+  .track-line {
+    top: 0.5rem;
+    bottom: 0.5rem;
+    left: 1.0625rem;
+    width: 1px;
+    background: linear-gradient(180deg, var(--color-brand-400) 0%, var(--color-brand-600) 55%, var(--color-line-strong) 62%);
+  }
+  @media (width >= 64rem) {
+    .track-line {
+      top: 0.625rem;
+      bottom: auto;
+      left: 0;
+      right: 0;
+      width: auto;
+      height: 1px;
+      background: linear-gradient(90deg, var(--color-brand-400) 0%, var(--color-brand-600) 50%, transparent 58%),
+        repeating-linear-gradient(90deg, var(--color-line-strong) 0 6px, transparent 6px 12px);
+    }
+  }
+</style>

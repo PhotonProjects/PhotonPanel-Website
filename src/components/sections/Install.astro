@@ -1,0 +1,315 @@
+---
+import { Check, RotateCcw } from '@lucide/astro';
+import SectionHeading from '../ui/SectionHeading.astro';
+import CopyCommand from '../ui/CopyCommand.astro';
+import { site } from '../../config/site';
+
+const steps = [
+  {
+    title: 'Run the installer',
+    text: 'On a fresh Linux server, as root. It installs the panel and its dependencies.',
+    command: site.install.command,
+  },
+  {
+    title: 'Open your panel',
+    text: 'Create the administrator account from your browser, then create your first node.',
+  },
+  {
+    title: 'Connect the node',
+    text: 'On the node, fetch its configuration from the panel and start the daemon.',
+    command: 'sudo photon-daemon configure --panel-url https://panel.example.com --token <API key> --node <id>',
+  },
+  {
+    title: 'Enable your modules',
+    text: 'Turn on game servers today, and VPS or web hosting when they are released. Each one downloads when you enable it.',
+  },
+];
+
+const requirements = [
+  'Linux x86_64 or aarch64',
+  'Docker Engine 20.10 or newer',
+  'cgroups v2 (recommended)',
+  'Port 80 reachable for automatic TLS',
+];
+
+// Boot banner of Photon Daemon (src/banner.rs).
+const icon = [
+  '███████████      ███████████',
+  '█████████▀        ▀█████████',
+  '███████▀            ▀███████',
+  '█████▀██▄          ▄██▀█████',
+  '███▀   ▀██▄      ▄██▀   ▀███',
+  '▀▀       ▀██    ██▀       ▀▀',
+  '                            ',
+  '                            ',
+  '▄▄       ▄██    ██▄       ▄▄',
+  '███▄   ▄██▀      ▀██▄   ▄███',
+  '█████▄██▀          ▀██▄█████',
+  '███████▄            ▄███████',
+  '█████████▄        ▄█████████',
+  '███████████      ███████████',
+];
+const wordmark = [
+  '██████╗ ██╗  ██╗ ██████╗ ████████╗ ██████╗ ███╗   ██╗',
+  '██╔══██╗██║  ██║██╔═══██╗╚══██╔══╝██╔═══██╗████╗  ██║',
+  '██████╔╝███████║██║   ██║   ██║   ██║   ██║██╔██╗ ██║',
+  '██╔═══╝ ██╔══██║██║   ██║   ██║   ██║   ██║██║╚██╗██║',
+  '██║     ██║  ██║╚██████╔╝   ██║   ╚██████╔╝██║ ╚████║',
+  '╚═╝     ╚═╝  ╚═╝ ╚═════╝    ╚═╝    ╚═════╝ ╚═╝  ╚═══╝',
+];
+// Same vertical gradient as the terminal banner: #7B2FF7 to #B284FF.
+const lerp = (t: number) => {
+  const a = [123, 47, 247];
+  const b = [178, 132, 255];
+  return `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(' ')})`;
+};
+
+/*
+ * The banner is drawn as SVG instead of text: web fonts rarely ship the block
+ * and box-drawing characters, and the fallback fonts break the alignment.
+ * One character cell is CW x CH, the 1:2 ratio of a terminal.
+ */
+const CW = 6;
+const CH = 12;
+const ICON_X = 2 * CW; // the daemon indents the banner by two spaces
+const RIGHT_X = ICON_X + 32 * CW; // icon (28 columns) + 4 spaces
+
+function gridToPaths(line: string, x0: number, y: number) {
+  let fill = '';
+  let stroke = '';
+  const chars = [...line];
+  for (let c = 0; c < chars.length; c++) {
+    const ch = chars[c];
+    const x = x0 + c * CW;
+    const mx = x + CW / 2;
+    const my = y + CH / 2;
+    if (ch === '█') {
+      let end = c;
+      while (chars[end + 1] === '█') end++;
+      fill += `M${x} ${y}h${(end - c + 1) * CW}v${CH}h${-(end - c + 1) * CW}z`;
+      c = end;
+    } else if (ch === '▀') fill += `M${x} ${y}h${CW}v${CH / 2}h${-CW}z`;
+    else if (ch === '▄') fill += `M${x} ${my}h${CW}v${CH / 2}h${-CW}z`;
+    else if (ch === '═') stroke += `M${x} ${my}H${x + CW}`;
+    else if (ch === '║') stroke += `M${mx} ${y}V${y + CH}`;
+    else if (ch === '╗') stroke += `M${x} ${my}H${mx}V${y + CH}`;
+    else if (ch === '╔') stroke += `M${x + CW} ${my}H${mx}V${y + CH}`;
+    else if (ch === '╚') stroke += `M${mx} ${y}V${my}H${x + CW}`;
+    else if (ch === '╝') stroke += `M${mx} ${y}V${my}H${x}`;
+  }
+  return { fill, stroke };
+}
+
+const iconPath = icon.map((line, row) => gridToPaths(line, ICON_X, row * CH).fill).join('');
+const wordmarkRows = wordmark.map((line, row) => ({
+  ...gridToPaths(line, RIGHT_X, (row + 2) * CH),
+  color: lerp(row / (wordmark.length - 1)),
+}));
+const bannerWidth = RIGHT_X + 53 * CW;
+const bannerHeight = icon.length * CH;
+
+const servers = [
+  { id: '4f1c9b2e', name: 'Survival SMP', state: 'running', cpu: '6.2', mem: '1.21 GiB', disk: '2.33 GiB' },
+  { id: '9a03c7d1', name: 'Lobby', state: 'running', cpu: '1.4', mem: '612.40 MiB', disk: '804.11 MiB' },
+  { id: 'c27e55aa', name: 'Modded 1.20', state: 'starting', cpu: '84.0', mem: '902.73 MiB', disk: '5.62 GiB' },
+];
+const col = (value: string, width: number, right = false) => (right ? value.padStart(width) : value.padEnd(width));
+---
+
+<section id="install" class="relative scroll-mt-20 py-28 sm:py-36" aria-labelledby="install-title">
+  <div aria-hidden="true" class="hairline absolute inset-x-0 top-0"></div>
+  <div
+    aria-hidden="true"
+    class="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[40rem] bg-[radial-gradient(ellipse_60%_50%_at_50%_0%,rgb(122_30_251/0.12),transparent)]"
+  >
+  </div>
+
+  <div class="container-site">
+    <SectionHeading
+      id="install-title"
+      eyebrow="Get started"
+      title="Install in one command"
+      description="The installer sets up Photon Panel on a fresh Linux server. Then connect your nodes and enable the modules you need."
+    />
+
+    <div class="mt-16 grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
+      <!-- Steps -->
+      <div>
+        <ol class="relative space-y-8" data-reveal-stagger="90">
+          <span aria-hidden="true" class="absolute top-4 bottom-4 left-[0.9375rem] w-px bg-gradient-to-b from-brand-600/60 via-line-strong to-transparent"></span>
+          {
+            steps.map((step, i) => (
+              <li class="relative flex gap-5" data-reveal>
+                <span class="relative z-10 grid size-8 shrink-0 place-items-center rounded-full border border-brand-600/50 bg-brand-950 text-sm font-semibold text-brand-200 shadow-[0_0_20px_-4px_rgb(122_30_251/0.7)]">
+                  {i + 1}
+                </span>
+                <div class="min-w-0 flex-1 pt-1">
+                  <h3 class="font-semibold text-white">{step.title}</h3>
+                  <p class="mt-1.5 text-sm leading-relaxed text-fg-muted">{step.text}</p>
+                  {step.command && <CopyCommand command={step.command} class="mt-4" label={`Copy: ${step.title}`} />}
+                </div>
+              </li>
+            ))
+          }
+        </ol>
+
+        <div class="card mt-10 p-5" data-reveal>
+          <h3 class="text-sm font-semibold text-white">Requirements</h3>
+          <ul class="mt-3 grid gap-2 text-sm text-fg-muted sm:grid-cols-2">
+            {
+              requirements.map((r) => (
+                <li class="flex items-center gap-2">
+                  <Check size={14} class="shrink-0 text-brand-300" /> {r}
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+
+      <!-- Terminal -->
+      <div class="@container lg:sticky lg:top-28" data-reveal style="--reveal-delay: 120ms">
+        <div class="overflow-hidden rounded-2xl border border-line-strong bg-[#09090a] shadow-[0_40px_100px_-40px_rgb(122_30_251/0.5)]">
+          <div class="flex h-10 items-center gap-3 border-b border-line bg-surface/60 px-4">
+            <div class="flex gap-1.5" aria-hidden="true">
+              <span class="size-2.5 rounded-full bg-[#2b2a2d]"></span>
+              <span class="size-2.5 rounded-full bg-[#2b2a2d]"></span>
+              <span class="size-2.5 rounded-full bg-[#2b2a2d]"></span>
+            </div>
+            <span class="mx-auto font-mono text-[11px] text-fg-subtle">root@node-01: ~</span>
+            <button
+              type="button"
+              class="grid size-6 place-items-center rounded-md text-fg-subtle transition-colors hover:bg-white/5 hover:text-white"
+              aria-label="Replay the terminal animation"
+              data-terminal-replay
+            >
+              <RotateCcw size={12} />
+            </button>
+          </div>
+
+          <div
+            class="terminal scrollbar-none h-[34rem] overflow-y-auto p-4 font-mono text-[11px] leading-[1.6] text-fg-muted @lg:p-5 @lg:text-[11.5px]"
+            data-terminal
+            aria-label="Example terminal session: configuring and starting Photon Daemon"
+            role="img"
+          >
+            <!-- Each [data-line] is revealed in order; [data-type] lines are typed. -->
+            <div data-line data-type><span class="text-brand-400">$</span> <span data-text>sudo photon-daemon configure --panel-url https://panel.example.com --token •••••••• --node 1</span></div>
+            <div data-line data-delay="500"><span class="font-semibold text-good">✔</span> Configuration written to /etc/photon/config.yml</div>
+            <div data-line data-delay="80">  Node uuid: 4f1c9b2e-7d3a-4b8e-9c21-6e0f5a7d2b13</div>
+            <div data-line data-delay="80">  API:       0.0.0.0:8080 (ssl: true)</div>
+            <div data-line data-delay="80">  SFTP:      0.0.0.0:2022</div>
+            <div data-line data-delay="80">Start the daemon with `systemctl enable --now photon-daemon` or `photon-daemon`.</div>
+            <div data-line data-delay="500" class="mt-3"><span class="text-brand-400">$</span> <span data-text data-type>sudo photon-daemon</span></div>
+
+            <div data-line data-delay="400" class="banner my-3" aria-hidden="true">
+              <svg viewBox={`0 0 ${bannerWidth} ${bannerHeight}`} class="block h-auto w-full max-w-[34rem]" font-family="var(--font-mono)" font-size="10">
+                <path d={iconPath} fill="#7b2ff7"></path>
+                {
+                  wordmarkRows.map((row) => (
+                    <g fill={row.color} stroke={row.color}>
+                      <path d={row.fill} stroke="none" />
+                      <path d={row.stroke} fill="none" stroke-width="1.4" stroke-linecap="square" opacity="0.75" />
+                    </g>
+                  ))
+                }
+                <g fill="#b284ff" stroke="#b284ff" stroke-width="1">
+                  <path d={`M${RIGHT_X} ${9.5 * CH}h${3 * CW - 2}M${RIGHT_X + 16 * CW + 2} ${9.5 * CH}h${3 * CW - 2}`}></path>
+                  <text x={RIGHT_X + 4 * CW} y={9 * CH + 9.5} stroke="none">D A E M O N</text>
+                </g>
+                <text x={RIGHT_X + 21 * CW} y={9 * CH + 9.5} fill="#fff" font-weight="700">v0.1.0</text>
+                <text x={RIGHT_X} y={10 * CH + 9.5} fill="#79787b">High performance game server daemon, written in Rust</text>
+                <text x={RIGHT_X} y={11 * CH + 9.5} fill="#79787b">Copyright © 2026 Photon Panel · AGPL-3.0-or-later</text>
+              </svg>
+            </div>
+
+            <div data-line data-delay="700" class="mt-1"><span class="text-brand-400">$</span> <span data-text data-type>photon-daemon status</span></div>
+            <div data-line data-delay="400"><span class="font-bold text-[#965fff]">Photon Daemon</span> v0.1.0 — https://127.0.0.1:8080</div>
+            <div data-line data-delay="60">  docker 26.1.5 · Debian GNU/Linux 13 (trixie) · kernel 6.12.48 · 10 threads · 31.25 GiB</div>
+            <div data-line data-delay="60" class="whitespace-pre">{'\n'}  3 server(s){'\n'}</div>
+            <div class="scrollbar-none overflow-x-auto text-[10px] @lg:text-[10.5px]">
+            <div data-line data-delay="60" class="whitespace-pre text-fg-subtle">{`  ${col('ID', 10)} ${col('NAME', 28)} ${col('STATE', 10)} ${col('CPU', 8, true)} ${col('MEMORY', 12, true)} ${col('DISK', 12, true)}`}</div>
+            {
+              servers.map((s) => (
+                <div data-line data-delay="90" class="whitespace-pre">{`  ${col(s.id, 10)} ${col(s.name, 28)} `}<span class={s.state === 'running' ? 'text-good' : 'text-warn'}>{col(s.state, 10)}</span>{` ${col(s.cpu, 7, true)}% ${col(s.mem, 12, true)} ${col(s.disk, 12, true)}`}</div>
+              ))
+            }
+            </div>
+            <div data-line data-delay="300" class="mt-3"><span class="text-brand-400">$</span> <span class="caret inline-block h-[1.1em] w-[0.55em] translate-y-[0.2em] animate-caret bg-fg-muted"></span></div>
+          </div>
+        </div>
+        <p class="mt-3 text-center text-xs text-fg-subtle">Output of the real CLI, with example values.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  [data-line]:not(.banner, .whitespace-pre) {
+    white-space: pre-wrap;
+  }
+  [data-terminal].is-armed [data-line]:not(.is-shown) {
+    display: none;
+  }
+  [data-line].is-shown {
+    animation: line-in 0.25s ease-out both;
+  }
+  @keyframes line-in {
+    from {
+      opacity: 0;
+    }
+  }
+</style>
+
+<script>
+  const terminal = document.querySelector<HTMLElement>('[data-terminal]');
+  const replay = document.querySelector<HTMLButtonElement>('[data-terminal-replay]');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (terminal && !reducedMotion) {
+    const lines = [...terminal.querySelectorAll<HTMLElement>('[data-line]')];
+    const typed = new Map<HTMLElement, string>();
+    lines.forEach((line) => {
+      const target = line.querySelector<HTMLElement>('[data-text]');
+      if (target && (line.hasAttribute('data-type') || target.hasAttribute('data-type'))) typed.set(line, target.textContent ?? '');
+    });
+
+    let run = 0;
+    const wait = (ms: number) => new Promise((resolve) => window.setTimeout(resolve, ms));
+
+    async function play() {
+      const id = ++run;
+      terminal!.classList.add('is-armed');
+      lines.forEach((line) => line.classList.remove('is-shown'));
+      terminal!.scrollTop = 0;
+      for (const line of lines) {
+        await wait(Number(line.dataset.delay ?? 300));
+        if (id !== run) return;
+        const text = typed.get(line);
+        const target = line.querySelector<HTMLElement>('[data-text]');
+        if (text !== undefined && target) target.textContent = '';
+        line.classList.add('is-shown');
+        if (text !== undefined && target) {
+          for (let i = 1; i <= text.length; i++) {
+            target.textContent = text.slice(0, i);
+            await wait(text.length > 40 ? 14 : 45);
+            if (id !== run) return;
+          }
+        }
+        terminal!.scrollTop = terminal!.scrollHeight;
+      }
+    }
+
+    terminal.classList.add('is-armed');
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        observer.disconnect();
+        play();
+      },
+      { threshold: 0.35 },
+    );
+    observer.observe(terminal);
+    replay?.addEventListener('click', play);
+  }
+</script>

@@ -1,0 +1,81 @@
+---
+import { Plus } from '@lucide/astro';
+import SectionHeading from '../ui/SectionHeading.astro';
+
+const faqs = [
+  {
+    q: 'Is Photon Panel free?',
+    a: 'Yes. Photon Panel and Photon Daemon are open source under the AGPL-3.0 license, and all the code is on GitHub.',
+  },
+  {
+    q: 'What is a module?',
+    a: 'A module adds one kind of service to the panel: game servers, virtual machines or web hosting. It is downloaded when you enable it, so a machine only carries the code it uses.',
+  },
+  {
+    q: 'Can I use Photon Daemon with Pterodactyl or Pelican?',
+    a: 'Photon Daemon speaks the Wings protocol, so a panel that works with Wings works with Photon Daemon unchanged. Its config.yml uses the Wings format and accepts the keys the panel generates. It is an original implementation that reuses no Wings code.',
+  },
+  {
+    q: 'What do I need to run it?',
+    a: 'A Linux server, x86_64 or aarch64, with Docker Engine 20.10 or newer. cgroups v2 is recommended: the daemon reads resource usage from it directly instead of polling Docker.',
+  },
+  {
+    q: 'Why Rust?',
+    a: 'The daemon runs next to your game servers, so every megabyte it uses is taken from them. Rust gives a single 17.1 MiB binary with no garbage collector, which uses 16.3 MiB of RAM at idle in our benchmark.',
+  },
+  {
+    q: 'Can I use it in production?',
+    a: 'Not yet. Photon is in active development and things will change. You can follow the progress, test it and report issues on GitHub.',
+  },
+];
+---
+
+<section id="faq" class="relative scroll-mt-20 py-28 sm:py-36" aria-labelledby="faq-title">
+  <div aria-hidden="true" class="hairline absolute inset-x-0 top-0"></div>
+  <div class="container-site grid gap-12 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
+    <SectionHeading
+      id="faq-title"
+      align="left"
+      eyebrow="FAQ"
+      title="Questions"
+      description="Something missing? Ask it on GitHub, the answer will probably end up here."
+      class="lg:sticky lg:top-28 lg:self-start"
+    />
+
+    <div class="divide-y divide-line border-y border-line" data-reveal-stagger="60">
+      {
+        faqs.map((item) => (
+          <details name="faq" class="faq group" data-reveal>
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-left font-medium text-white transition-colors hover:text-brand-200 [&::-webkit-details-marker]:hidden">
+              {item.q}
+              <span class="grid size-7 shrink-0 place-items-center rounded-lg border border-line-strong text-fg-muted transition-colors duration-300 group-open:border-brand-600/60 group-open:text-brand-200">
+                <Plus size={14} class="transition-transform duration-300 group-open:rotate-45" />
+              </span>
+            </summary>
+            <p class="pr-12 pb-6 text-sm leading-relaxed text-fg-muted">{item.a}</p>
+          </details>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  /* Animate the opening where the browser supports it. */
+  .faq {
+    interpolate-size: allow-keywords;
+  }
+  .faq::details-content {
+    height: 0;
+    overflow: clip;
+    opacity: 0;
+    transition:
+      height 0.45s var(--ease-out-expo),
+      opacity 0.45s ease,
+      content-visibility 0.45s allow-discrete;
+  }
+  .faq[open]::details-content {
+    height: auto;
+    opacity: 1;
+  }
+</style>
