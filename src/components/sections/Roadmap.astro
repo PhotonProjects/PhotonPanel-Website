@@ -34,44 +34,75 @@ const milestones: { title: string; text: string; status: Status }[] = [
 ];
 ---
 
-<section id="roadmap" class="scroll-mt-16 border-t border-line py-20 sm:py-24" aria-labelledby="roadmap-title">
-  <div class="container-site">
-    <SectionHeading
-      id="roadmap-title"
-      title="Built one layer at a time"
-      description="Photon is in active development. The daemon comes first, then the panel and its modules, in this order."
-    />
+<section id="roadmap" class="section-rule scroll-mt-16 py-24 sm:py-32" aria-labelledby="roadmap-title">
+  <div class="container-site grid grid-cols-1 gap-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
+    <div class="lg:sticky lg:top-28 lg:self-start">
+      <SectionHeading
+        id="roadmap-title"
+        index="06"
+        label="Roadmap"
+        title="Built one layer at a time"
+        description="Photon is in active development. The daemon comes first, then the panel and its modules, in this order."
+      />
+      <p class="mt-6 text-[0.9375rem] text-fg-muted" data-reveal>
+        An idea for a module?{' '}
+        <a href={site.github.org} target="_blank" rel="noopener noreferrer" class="link">
+          Tell us on GitHub <ArrowUpRight size={15} />
+        </a>
+      </p>
+    </div>
 
-    <ol class="card mt-12 divide-y divide-line" data-reveal>
+    <ol class="relative">
       {
-        milestones.map((m, i) => (
-          <li class="grid grid-cols-[2rem_minmax(0,1fr)] gap-x-4 gap-y-3 p-5 sm:grid-cols-[2rem_minmax(0,1fr)_auto] sm:items-center sm:px-6">
-            <span
-              class:list={[
-                'grid size-8 place-items-center rounded-full border text-sm font-semibold',
-                m.status === 'In development' ? 'border-brand-600 bg-active text-brand-200' : 'border-line-strong text-fg-subtle',
-              ]}
-              aria-hidden="true"
-            >
-              {i + 1}
-            </span>
-            <div>
-              <h3 class="font-semibold text-white">{m.title}</h3>
-              <p class="mt-1 text-[0.9375rem] leading-relaxed text-fg-muted">{m.text}</p>
-            </div>
-            <span class:list={['chip col-start-2 justify-self-start sm:col-start-3', m.status === 'In development' && 'chip-brand']}>
-              {m.status}
-            </span>
-          </li>
-        ))
+        milestones.map((m, i) => {
+          const active = m.status === 'In development';
+          const next = milestones[i + 1];
+          return (
+            <li class="milestone relative pb-6 pl-14 last:pb-0" data-reveal>
+              {next && (
+                <span
+                  aria-hidden="true"
+                  class:list={[
+                    'absolute top-10 bottom-0 left-[15px] w-px',
+                    active && next.status === 'In development' ? 'segment bg-brand-500' : 'bg-line-strong',
+                  ]}
+                />
+              )}
+              <span
+                aria-hidden="true"
+                class:list={[
+                  'absolute top-1 left-0 grid size-8 place-items-center rounded-full border font-mono text-xs font-semibold',
+                  active ? 'border-brand-500 bg-brand-600 text-white' : 'border-line-strong bg-canvas text-fg-subtle',
+                ]}
+              >
+                {String(i + 1).padStart(2, '0')}
+              </span>
+              <div class:list={['card card-hover p-5 sm:p-6', !active && 'border-dashed border-line-strong bg-transparent']}>
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                  <h3 class="font-semibold text-white">{m.title}</h3>
+                  <span class:list={['chip gap-1.5', active && 'chip-brand']}>
+                    {active && <span class="size-1.5 rounded-full bg-brand-300" />}
+                    {m.status}
+                  </span>
+                </div>
+                <p class="mt-2 text-[0.9375rem] leading-relaxed text-fg-muted">{m.text}</p>
+              </div>
+            </li>
+          );
+        })
       }
     </ol>
-
-    <p class="mt-6 text-center text-sm text-fg-muted" data-reveal>
-      An idea for a module?{' '}
-      <a href={site.github.org} target="_blank" rel="noopener noreferrer" class="link inline-flex items-center gap-0.5">
-        Tell us on GitHub <ArrowUpRight size={14} />
-      </a>
-    </p>
   </div>
 </section>
+
+<style>
+  /* The line between two milestones in development draws itself in. */
+  :global(html.js) .milestone .segment {
+    transform: scaleY(0);
+    transform-origin: 50% 0;
+    transition: transform 1s var(--ease-out-expo) 0.3s;
+  }
+  :global(html.js) .milestone:global(.is-visible) .segment {
+    transform: none;
+  }
+</style>
