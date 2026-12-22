@@ -1,51 +1,89 @@
 ---
-import { Lock } from '@lucide/astro';
+import { ArrowRight, Lock } from '@lucide/astro';
 import CopyCommand from '../ui/CopyCommand.astro';
 import GitHubIcon from '../ui/GitHubIcon.astro';
 import { site } from '../../config/site';
 
+// Kinds of servers cycled in the headline.
+const kinds = ['game servers', 'virtual machines', 'websites'];
+
 // Figures from the benchmark in the Photon Daemon README.
 const figures = [
-  { value: '16.3 MiB', label: 'Daemon memory at idle' },
-  { value: '2.5×', label: 'Less memory than Wings under load' },
-  { value: '17.1 MiB', label: 'One static binary, no system library' },
-  { value: 'AGPL-3.0', label: 'Free and open source' },
+  { value: '16.3', decimals: 1, unit: 'MiB', label: 'Daemon memory at idle' },
+  { value: '2.5', decimals: 1, unit: '×', label: 'Less memory than Wings under load' },
+  { value: '17.1', decimals: 1, unit: 'MiB', label: 'One static binary, no OpenSSL' },
+  { value: '100', decimals: 0, unit: '%', label: 'Open source, AGPL-3.0' },
 ];
 ---
 
-<section id="top" class="pt-14 sm:pt-24">
-  <div class="container-site">
-    <div class="max-w-3xl">
-      <h1 class="text-[2.5rem] leading-[1.08] font-bold tracking-[-0.03em] sm:text-[3.5rem]">
-        <span class="block text-brand-400">Photon Panel</span>
-        <span class="block text-white">One panel for every server.</span>
-      </h1>
-      <p class="mt-5 max-w-2xl text-lg leading-snug font-medium text-fg-muted sm:text-[1.375rem]">
-        A free, open-source control panel for game servers, virtual machines and websites. It is built from modules, so
-        your machines only run what you use.
-      </p>
-      <div class="mt-8 flex flex-wrap gap-3">
-        <a href="#install" class="btn btn-primary">Get started</a>
-        <a href={site.github.org} target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
-          <GitHubIcon size={17} /> GitHub
+<section id="top" class="relative pt-10 sm:pt-16 lg:pt-20">
+  <div aria-hidden="true" class="bg-lines pointer-events-none absolute inset-x-0 top-0 mx-auto h-[40rem] w-[var(--frame-w)]"></div>
+
+  <div class="container-site relative">
+    <div class="grid grid-cols-1 items-end gap-12 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:gap-16">
+      <div>
+        <a
+          href="#roadmap"
+          class="intro group inline-flex items-center gap-2.5 rounded-full border border-line-strong bg-surface py-1 pr-3 pl-1 text-sm text-fg-muted transition-colors hover:border-[#48474a] hover:text-white"
+          style="--i: 0"
+        >
+          <span class="rounded-full bg-active px-2 py-0.5 text-xs font-semibold text-brand-200">Early preview</span>
+          Photon is in active development
+          <ArrowRight size={14} class="icon-arrow transition-transform duration-300 group-hover:translate-x-0.5" />
         </a>
+
+        <h1 class="mt-7 text-[2.125rem] leading-[1.06] font-bold tracking-[-0.035em] sm:text-[3rem] lg:text-[3.5rem]">
+          <span class="sr-only">Photon Panel. One panel for your {kinds.join(', ')}.</span>
+          <span aria-hidden="true">
+            <span class="intro block text-brand-400" style="--i: 1">Photon Panel</span>
+            <span class="intro block text-white" style="--i: 2">One panel for your</span>
+            <span class="intro rotator text-white" style="--i: 3" data-rotator>
+              {
+                kinds.map((kind, i) => (
+                  <span class:list={[i === 0 && 'is-active']}>
+                    {kind}<span class="text-brand-500">.</span>
+                  </span>
+                ))
+              }
+            </span>
+          </span>
+        </h1>
+
+        <p class="intro mt-6 max-w-xl text-lg leading-snug font-medium text-fg-muted sm:text-[1.25rem]" style="--i: 4">
+          A free, open-source control panel built from modules. Enable what you need, and your machines only run what you
+          use.
+        </p>
+
+        <div class="intro mt-8 flex flex-wrap gap-3" style="--i: 5">
+          <a href="#install" class="btn btn-primary">
+            Get started <ArrowRight size={16} class="icon-arrow" />
+          </a>
+          <a href={site.github.org} target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
+            <GitHubIcon size={17} /> Star on GitHub
+          </a>
+        </div>
+
+        <div class="intro mt-6 max-w-lg" style="--i: 6">
+          <CopyCommand command={site.install.command} label="Copy the install command" />
+        </div>
       </div>
-      <CopyCommand command={site.install.command} label="Copy the install command" class="mt-6 max-w-xl" />
+
+      <dl class="intro grid grid-cols-2 gap-px overflow-hidden rounded-[0.625rem] border border-line bg-line" style="--i: 5">
+        {
+          figures.map((figure) => (
+            <div class="flex flex-col bg-canvas p-5 sm:p-6">
+              <dt class="order-2 mt-2 text-sm leading-snug text-fg-muted">{figure.label}</dt>
+              <dd class="order-1 text-[1.75rem] leading-none font-bold tracking-tight text-white sm:text-[2.125rem]">
+                <span data-count={figure.value} data-decimals={figure.decimals}>{figure.value}</span><span class:list={['text-brand-400', figure.unit === 'MiB' && 'ml-1.5']}>{figure.unit}</span>
+              </dd>
+            </div>
+          ))
+        }
+      </dl>
     </div>
 
-    <dl class="mt-16 grid grid-cols-2 gap-x-6 gap-y-10 text-center sm:mt-20 lg:grid-cols-4">
-      {
-        figures.map((figure) => (
-          <div class="flex flex-col items-center">
-            <dt class="order-2 mt-1 max-w-56 text-sm text-fg-muted">{figure.label}</dt>
-            <dd class="order-1 text-[2rem] font-bold tracking-tight text-brand-400 sm:text-4xl">{figure.value}</dd>
-          </div>
-        ))
-      }
-    </dl>
-
-    <figure class="mx-auto mt-16 max-w-[54rem] sm:mt-20">
-      <div class="overflow-hidden rounded-lg border border-line-strong bg-surface">
+    <figure class="mx-auto mt-16 max-w-[56rem] sm:mt-20 [perspective:1800px]">
+      <div class="screenshot-tilt overflow-hidden rounded-[0.625rem] border border-line-strong bg-surface shadow-2xl shadow-black/50">
         <div class="flex h-9 items-center gap-3 border-b border-line px-3.5" aria-hidden="true">
           <span class="flex gap-1.5">
             <span class="size-2.5 rounded-full bg-surface-3"></span>
@@ -66,7 +104,74 @@ const figures = [
           fetchpriority="high"
         />
       </div>
-      <figcaption class="mt-3 text-center text-xs text-fg-subtle">Early preview of the panel. The design is still changing.</figcaption>
+      <figcaption class="mt-4 text-center text-xs text-fg-subtle">Early preview of the panel. The design is still changing.</figcaption>
     </figure>
   </div>
 </section>
+
+<style>
+  /* Words of the headline slide up one after the other. All of them sit in the
+     same grid cell, so the line keeps the width of the longest one. */
+  .rotator {
+    display: grid;
+    overflow: hidden;
+    padding-bottom: 0.12em;
+    margin-bottom: -0.12em;
+  }
+  .rotator > span {
+    grid-area: 1 / 1;
+    opacity: 0;
+    transform: translateY(100%);
+    transition:
+      transform 0.8s var(--ease-out-expo),
+      opacity 0.5s ease;
+  }
+  .rotator > span.is-active {
+    opacity: 1;
+    transform: none;
+  }
+  .rotator > span.is-leaving {
+    opacity: 0;
+    transform: translateY(-100%);
+  }
+
+  /* The screenshot leans back and straightens up as it scrolls into view. */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .screenshot-tilt {
+        transform-origin: 50% 0;
+        animation: straighten linear both;
+        animation-timeline: view();
+        animation-range: entry 0% cover 45%;
+      }
+    }
+  }
+  @keyframes straighten {
+    from {
+      transform: rotateX(22deg) scale(0.92);
+    }
+    to {
+      transform: none;
+    }
+  }
+</style>
+
+<script>
+  const rotator = document.querySelector<HTMLElement>('[data-rotator]');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (rotator && !reducedMotion) {
+    const words = [...rotator.children] as HTMLElement[];
+    let index = 0;
+    window.setInterval(() => {
+      if (document.hidden) return;
+      const current = words[index];
+      index = (index + 1) % words.length;
+      const next = words[index];
+      current.classList.replace('is-active', 'is-leaving');
+      next.classList.remove('is-leaving');
+      next.classList.add('is-active');
+      window.setTimeout(() => current.classList.remove('is-leaving'), 800);
+    }, 2600);
+  }
+</script>
