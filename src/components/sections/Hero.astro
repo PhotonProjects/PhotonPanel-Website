@@ -1,194 +1,72 @@
 ---
-import { ArrowRight } from '@lucide/astro';
+import { Lock } from '@lucide/astro';
 import CopyCommand from '../ui/CopyCommand.astro';
 import GitHubIcon from '../ui/GitHubIcon.astro';
-import LogoMark from '../ui/LogoMark.astro';
-import PhotonField from '../ui/PhotonField.astro';
-import PanelMockup from '../mockup/PanelMockup.astro';
 import { site } from '../../config/site';
 
-const words = ['game servers', 'virtual machines', 'websites'];
+// Figures from the benchmark in the Photon Daemon README.
+const figures = [
+  { value: '16.3 MiB', label: 'Daemon memory at idle' },
+  { value: '2.5×', label: 'Less memory than Wings under load' },
+  { value: '17.1 MiB', label: 'One static binary, no system library' },
+  { value: 'AGPL-3.0', label: 'Free and open source' },
+];
 ---
 
-<section id="top" class="relative isolate overflow-hidden pt-32 sm:pt-40">
-  <!-- Backdrop -->
-  <div aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10">
-    <div class="bg-grid absolute inset-0"></div>
-    <div
-      class="absolute top-[-14rem] left-1/2 h-[42rem] w-[70rem] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgb(122_30_251/0.28),transparent)] blur-2xl"
-    >
-    </div>
-    <div
-      class="absolute top-[34rem] left-1/2 h-[30rem] w-[60rem] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgb(122_30_251/0.22),transparent)] blur-3xl"
-    >
-    </div>
-    <PhotonField originY={0.22} />
-  </div>
-
-  <div class="container-site relative text-center">
-    <div class="hero-in flex justify-center" style="--d: 0ms">
-      <LogoMark size={56} animate class="drop-shadow-[0_0_28px_rgb(122_30_251/0.55)]" />
-    </div>
-
-    <a
-      href={site.github.org}
-      target="_blank"
-      rel="noopener noreferrer"
-      class="hero-in group mt-8 inline-flex items-center gap-2 rounded-full border border-line-strong bg-surface/70 py-1 pr-3 pl-1 text-[0.8125rem] text-fg-muted backdrop-blur transition-colors hover:border-brand-600/60 hover:text-white"
-      style="--d: 120ms"
-    >
-      <span class="rounded-full bg-brand-600/20 px-2 py-0.5 text-xs font-medium text-brand-200">Open source</span>
-      <span>Free, {site.license}<span class="hidden sm:inline">, in active development</span></span>
-      <ArrowRight size={14} class="transition-transform group-hover:translate-x-0.5" />
-    </a>
-
-    <h1
-      class="hero-in mx-auto mt-7 max-w-4xl text-[2.6rem] leading-[1.05] font-semibold tracking-[-0.035em] sm:text-6xl lg:text-7xl"
-      style="--d: 200ms"
-    >
-      <span class="text-gradient">One panel for all your</span>
-      <span class="sr-only">{words.join(', ')}.</span>
-      <span class="word-rotator mt-1 block" aria-hidden="true" data-word-rotator>
-        {
-          words.map((word, i) => (
-            <span class:list={['word text-gradient-brand', i === 0 && 'is-active']}>{word}</span>
-          ))
-        }
-      </span>
-    </h1>
-
-    <p class="hero-in mx-auto mt-6 max-w-2xl text-base leading-relaxed text-fg-muted sm:text-lg" style="--d: 300ms">
-      Photon Panel is a free control panel built from modules. Turn on game servers, VPS or web hosting, and only the
-      modules you enable are downloaded. Your machines keep their resources for what they host.
-    </p>
-
-    <div class="hero-in mt-9 flex flex-wrap items-center justify-center gap-3" style="--d: 400ms">
-      <a href="#install" class="btn btn-primary">
-        Get started <ArrowRight size={16} />
-      </a>
-      <a href={site.github.org} target="_blank" rel="noopener noreferrer" class="btn btn-ghost">
-        <GitHubIcon size={17} /> View on GitHub
-      </a>
-    </div>
-
-    <div class="hero-in mt-6 flex flex-col items-center gap-2.5" style="--d: 500ms">
-      <CopyCommand command={site.install.command} label="Copy the install command" class="w-full max-w-xl" />
-      <p class="text-xs text-fg-subtle">Linux x86_64 or aarch64 · Docker 20.10+ · AGPL-3.0</p>
-    </div>
-  </div>
-
-  <!-- Product preview -->
-  <div class="container-site relative mt-16 pb-24 sm:mt-20">
-    <div class="mockup-stage hero-in" style="--d: 650ms" data-tilt-stage>
-      <div class="mockup-tilt" data-tilt>
-        <PanelMockup />
+<section id="top" class="pt-14 sm:pt-24">
+  <div class="container-site">
+    <div class="max-w-3xl">
+      <h1 class="text-[2.5rem] leading-[1.08] font-bold tracking-[-0.03em] sm:text-[3.5rem]">
+        <span class="block text-brand-400">Photon Panel</span>
+        <span class="block text-white">One panel for every server.</span>
+      </h1>
+      <p class="mt-5 max-w-2xl text-lg leading-snug font-medium text-fg-muted sm:text-[1.375rem]">
+        A free, open-source control panel for game servers, virtual machines and websites. It is built from modules, so
+        your machines only run what you use.
+      </p>
+      <div class="mt-8 flex flex-wrap gap-3">
+        <a href="#install" class="btn btn-primary">Get started</a>
+        <a href={site.github.org} target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
+          <GitHubIcon size={17} /> GitHub
+        </a>
       </div>
+      <CopyCommand command={site.install.command} label="Copy the install command" class="mt-6 max-w-xl" />
     </div>
-    <div
-      aria-hidden="true"
-      class="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-canvas"
-    >
-    </div>
+
+    <dl class="mt-16 grid grid-cols-2 gap-x-6 gap-y-10 text-center sm:mt-20 lg:grid-cols-4">
+      {
+        figures.map((figure) => (
+          <div class="flex flex-col items-center">
+            <dt class="order-2 mt-1 max-w-56 text-sm text-fg-muted">{figure.label}</dt>
+            <dd class="order-1 text-[2rem] font-bold tracking-tight text-brand-400 sm:text-4xl">{figure.value}</dd>
+          </div>
+        ))
+      }
+    </dl>
+
+    <figure class="mx-auto mt-16 max-w-[54rem] sm:mt-20">
+      <div class="overflow-hidden rounded-lg border border-line-strong bg-surface">
+        <div class="flex h-9 items-center gap-3 border-b border-line px-3.5" aria-hidden="true">
+          <span class="flex gap-1.5">
+            <span class="size-2.5 rounded-full bg-surface-3"></span>
+            <span class="size-2.5 rounded-full bg-surface-3"></span>
+            <span class="size-2.5 rounded-full bg-surface-3"></span>
+          </span>
+          <span class="mx-auto flex items-center gap-1.5 rounded-md bg-canvas px-3 py-0.5 text-[11px] text-fg-subtle">
+            <Lock size={10} /> panel.example.com
+          </span>
+          <span class="w-[42px]"></span>
+        </div>
+        <img
+          src="/screenshots/panel-dashboard.png"
+          width="859"
+          height="483"
+          alt="The Photon Panel dashboard, with its sidebar grouped into Overview, Files, Server, Networking and Management."
+          class="block h-auto w-full"
+          fetchpriority="high"
+        />
+      </div>
+      <figcaption class="mt-3 text-center text-xs text-fg-subtle">Early preview of the panel. The design is still changing.</figcaption>
+    </figure>
   </div>
 </section>
-
-<style>
-  /* Entrance: each block fades up after the previous one. */
-  .hero-in {
-    animation: hero-in 1.1s var(--ease-out-expo) both;
-    animation-delay: var(--d, 0ms);
-  }
-  @keyframes hero-in {
-    from {
-      opacity: 0;
-      transform: translateY(18px);
-      filter: blur(8px);
-    }
-  }
-
-  /* Rotating word: all words share one grid cell, so the line never jumps. */
-  .word-rotator {
-    display: grid;
-    justify-items: center;
-    padding-bottom: 0.12em;
-  }
-  .word {
-    grid-area: 1 / 1;
-    opacity: 0;
-    transform: translateY(0.45em);
-    filter: blur(10px);
-    transition:
-      opacity 0.7s var(--ease-out-expo),
-      transform 0.7s var(--ease-out-expo),
-      filter 0.7s var(--ease-out-expo);
-  }
-  .word.is-active {
-    opacity: 1;
-    transform: none;
-    filter: none;
-  }
-  .word.is-leaving {
-    opacity: 0;
-    transform: translateY(-0.45em);
-    filter: blur(10px);
-  }
-
-  /* The preview starts tilted back and straightens as it scrolls into view. */
-  .mockup-stage {
-    perspective: 2200px;
-  }
-  .mockup-tilt {
-    --tilt: 0;
-    transform-origin: 50% 0%;
-    transform: rotateX(calc(var(--tilt) * 22deg)) scale(calc(1 - var(--tilt) * 0.06));
-    will-change: transform;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .mockup-tilt {
-      transform: none;
-    }
-  }
-</style>
-
-<script>
-  // Rotating words.
-  const rotator = document.querySelector<HTMLElement>('[data-word-rotator]');
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (rotator && !reducedMotion) {
-    const words = [...rotator.querySelectorAll<HTMLElement>('.word')];
-    let index = 0;
-    window.setInterval(() => {
-      if (document.hidden) return;
-      const current = words[index];
-      index = (index + 1) % words.length;
-      current.classList.remove('is-active');
-      current.classList.add('is-leaving');
-      window.setTimeout(() => current.classList.remove('is-leaving'), 700);
-      words[index].classList.add('is-active');
-    }, 2600);
-  }
-
-  // Tilt of the preview, driven by its position in the viewport.
-  const tilt = document.querySelector<HTMLElement>('[data-tilt]');
-  if (tilt && !reducedMotion) {
-    let frame = 0;
-    const update = () => {
-      frame = 0;
-      const rect = tilt.getBoundingClientRect();
-      const viewport = window.innerHeight;
-      // 1 when the top of the preview is at the bottom of the screen, 0 when it reaches 35% of it.
-      const progress = (rect.top - viewport * 0.35) / (viewport * 0.65);
-      tilt.style.setProperty('--tilt', Math.min(1, Math.max(0, progress)).toFixed(3));
-    };
-    update();
-    window.addEventListener(
-      'scroll',
-      () => {
-        if (!frame) frame = requestAnimationFrame(update);
-      },
-      { passive: true },
-    );
-    window.addEventListener('resize', update);
-  }
-</script>
