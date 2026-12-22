@@ -1,30 +1,67 @@
 ---
-import { Gamepad2, Globe, Monitor } from '@lucide/astro';
+import { Check, Gamepad2, Globe, Monitor } from '@lucide/astro';
 import SectionHeading from '../ui/SectionHeading.astro';
+import LogoMark from '../ui/LogoMark.astro';
 import { modules } from '../../data/modules';
 
 const icons = { 'game-servers': Gamepad2, vps: Monitor, 'web-hosting': Globe } as const;
+const [featured, ...planned] = modules;
+const FeaturedIcon = icons[featured.id];
+const core = ['Users', 'Permissions', 'Nodes', 'Module manager'];
 ---
 
-<section id="modules" class="scroll-mt-16 py-20 sm:py-24" aria-labelledby="modules-title">
+<section id="modules" class="scroll-mt-16 py-24 sm:py-32" aria-labelledby="modules-title">
   <div class="container-site">
     <SectionHeading
       id="modules-title"
+      index="01"
+      label="Modules"
+      align="split"
       title="Install what you use. Nothing else."
-      description="Photon is split into modules. The core holds users, permissions and nodes, and each module is downloaded only when you enable it. A machine that hosts game servers never carries the code for VPS or web hosting."
+      description="Photon is split into modules. Each one is downloaded only when you enable it, so a machine that hosts game servers never carries the code for VPS or web hosting."
     />
 
-    <div class="mt-12 grid grid-cols-1 gap-4 md:grid-cols-3" data-reveal-stagger="60">
+    <div class="mt-14 grid grid-cols-1 gap-4 lg:grid-cols-3" data-reveal-stagger="80">
+      <!-- The module being built, with what it covers -->
+      <article class="card card-hover flex flex-col overflow-hidden p-6 sm:p-8 lg:col-span-2 lg:row-span-2" data-reveal>
+        <span aria-hidden="true" class="absolute inset-x-0 top-0 h-px bg-linear-to-r from-brand-500 via-brand-500/30 to-transparent"></span>
+        <div class="flex items-start justify-between gap-3">
+          <span class="icon-tile">
+            <FeaturedIcon size={20} />
+          </span>
+          <span class="chip chip-brand gap-1.5">
+            <span class="size-1.5 rounded-full bg-brand-300"></span>
+            {featured.status}
+          </span>
+        </div>
+        <h3 class="mt-6 text-2xl font-semibold tracking-tight text-white">{featured.name}</h3>
+        <p class="mt-3 max-w-xl text-[0.9375rem] leading-relaxed text-fg-muted sm:text-base">{featured.description}</p>
+        <ul class="mt-7 grid grid-cols-1 gap-x-8 gap-y-3 border-t border-line pt-7 sm:grid-cols-2">
+          {
+            featured.features?.map((feature) => (
+              <li class="flex items-center gap-2.5 text-[0.9375rem] text-fg">
+                <Check size={16} class="shrink-0 text-brand-400" />
+                {feature}
+              </li>
+            ))
+          }
+        </ul>
+        <p class="mt-auto pt-8 text-sm text-fg-subtle">
+          Replaces <span class="text-fg-muted">{featured.like}</span>
+        </p>
+      </article>
+
+      <!-- Planned modules -->
       {
-        modules.map((module) => {
-          const Icon = icons[module.id as keyof typeof icons];
+        planned.map((module) => {
+          const Icon = icons[module.id];
           return (
-            <article class="card flex flex-col p-6" data-reveal>
+            <article class="card card-hover flex flex-col border-dashed border-line-strong bg-transparent p-6" data-reveal>
               <div class="flex items-start justify-between gap-3">
-                <span class="icon-tile">
+                <span class="icon-tile bg-surface-2 text-fg-muted">
                   <Icon size={20} />
                 </span>
-                <span class:list={['chip', module.status === 'In development' && 'chip-brand']}>{module.status}</span>
+                <span class="chip">{module.status}</span>
               </div>
               <h3 class="mt-5 text-lg font-semibold text-white">{module.name}</h3>
               <p class="mt-2 text-[0.9375rem] leading-relaxed text-fg-muted">{module.description}</p>
@@ -37,9 +74,25 @@ const icons = { 'game-servers': Gamepad2, vps: Monitor, 'web-hosting': Globe } a
       }
     </div>
 
-    <p class="mt-6 text-center text-sm text-fg-subtle" data-reveal>
-      Game servers come first. VPS and web hosting follow, and more modules can be added later without touching the
-      core.
-    </p>
+    <!-- The core every module plugs into -->
+    <div
+      class="card mt-4 flex flex-col gap-5 p-6 sm:flex-row sm:items-center sm:justify-between sm:px-8"
+      data-reveal
+    >
+      <div class="flex items-center gap-4">
+        <span class="icon-tile shrink-0 bg-surface-2">
+          <LogoMark size={20} />
+        </span>
+        <div>
+          <h3 class="font-semibold text-white">
+            Photon Core <span class="ml-1.5 text-sm font-normal text-fg-subtle">Always installed</span>
+          </h3>
+          <p class="mt-1 text-[0.9375rem] text-fg-muted">The web interface every module plugs into.</p>
+        </div>
+      </div>
+      <ul class="flex flex-wrap gap-2">
+        {core.map((item) => <li class="chip h-7 px-2.5 text-[0.8125rem]">{item}</li>)}
+      </ul>
+    </div>
   </div>
 </section>
