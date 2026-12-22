@@ -32,81 +32,89 @@ const requirements = [
   'Port 80 reachable for automatic TLS',
 ];
 
-// Boot banner of Photon Daemon (src/banner.rs).
-const icon = [
-  '███████████      ███████████',
-  '█████████▀        ▀█████████',
-  '███████▀            ▀███████',
-  '█████▀██▄          ▄██▀█████',
-  '███▀   ▀██▄      ▄██▀   ▀███',
-  '▀▀       ▀██    ██▀       ▀▀',
-  '                            ',
-  '                            ',
-  '▄▄       ▄██    ██▄       ▄▄',
-  '███▄   ▄██▀      ▀██▄   ▄███',
-  '█████▄██▀          ▀██▄█████',
-  '███████▄            ▄███████',
-  '█████████▄        ▄█████████',
-  '███████████      ███████████',
+const DAEMON_VERSION = '0.1.0';
+
+// Boot banner of Photon Daemon, copied from src/banner.rs. Update both together.
+const ICON = [
+  '▄██████  ██████▄',
+  '████▖      ▗████',
+  '██▌▜█▙    ▟█▛▐██',
+  '▀▀▘ ▝▀    ▀▘ ▝▀▀',
+  '▄▄▖ ▗▄    ▄▖ ▗▄▄',
+  '██▌▟█▛    ▜█▙▐██',
+  '████▘      ▝████',
+  '▀██████  ██████▀',
 ];
-const wordmark = [
-  '██████╗ ██╗  ██╗ ██████╗ ████████╗ ██████╗ ███╗   ██╗',
-  '██╔══██╗██║  ██║██╔═══██╗╚══██╔══╝██╔═══██╗████╗  ██║',
-  '██████╔╝███████║██║   ██║   ██║   ██║   ██║██╔██╗ ██║',
-  '██╔═══╝ ██╔══██║██║   ██║   ██║   ██║   ██║██║╚██╗██║',
-  '██║     ██║  ██║╚██████╔╝   ██║   ╚██████╔╝██║ ╚████║',
-  '╚═╝     ╚═╝  ╚═╝ ╚═════╝    ╚═╝    ╚═════╝ ╚═╝  ╚═══╝',
+const WORDMARK = [
+  '▄▄▄▄▄▄▄▖  ▐██                 ▗▄▖',
+  '██▛▀▀▀██▙ ▐██▗▄▄▄▖    ▗▄▄▄▄   ▐██▄▖   ▄▄▄▄▖   ▄▄▖▄▄▄▄',
+  '██▌   ▟██ ▐██▛▀▀██▌ ▗██▀▀▀██▄ ▐██▀▀ ▟█▛▀▀▜█▙▖ ███▀▀▜██',
+  '███████▀▘ ▐██   ▐█▌ ▐█▌   ▐██ ▐██   ██    ██▌ ██▌   ██',
+  '██▌       ▐██   ▐█▌ ▝██▄▄▄██▀ ▐██▄▄ ▜█▙▄▄▄██▘ ██▌   ██',
+  '▀▀▘       ▝▀▀   ▝▀▘   ▀▀▀▀▀    ▝▀▀▀   ▀▀▀▀▘   ▀▀▘   ▀▀',
 ];
-// Same vertical gradient as the terminal banner: #7B2FF7 to #B284FF.
-const lerp = (t: number) => {
-  const a = [123, 47, 247];
-  const b = [178, 132, 255];
-  return `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(' ')})`;
-};
+const SUBTITLE = 'Daemon';
+const GAP = 12; // columns between the icon and the wordmark
+const BRAND = '#7a1efb'; // purple of the logo icon
 
 /*
  * The banner is drawn as SVG instead of text: web fonts rarely ship the block
- * and box-drawing characters, and the fallback fonts break the alignment.
- * One character cell is CW x CH, the 1:2 ratio of a terminal.
+ * characters, and the fallback fonts break the alignment. One character cell
+ * is CW x CH, the 1:2 ratio of a terminal, split into 2 x 2 quadrants.
  */
 const CW = 6;
 const CH = 12;
-const ICON_X = 2 * CW; // the daemon indents the banner by two spaces
-const RIGHT_X = ICON_X + 32 * CW; // icon (28 columns) + 4 spaces
+const ICON_X = 2; // the daemon indents the banner by two spaces
+const WORD_X = ICON_X + [...ICON[0]].length + GAP;
+const wordWidth = Math.max(...WORDMARK.map((line) => [...line].length));
 
-function gridToPaths(line: string, x0: number, y: number) {
-  let fill = '';
-  let stroke = '';
-  const chars = [...line];
-  for (let c = 0; c < chars.length; c++) {
-    const ch = chars[c];
-    const x = x0 + c * CW;
-    const mx = x + CW / 2;
-    const my = y + CH / 2;
-    if (ch === '█') {
-      let end = c;
-      while (chars[end + 1] === '█') end++;
-      fill += `M${x} ${y}h${(end - c + 1) * CW}v${CH}h${-(end - c + 1) * CW}z`;
-      c = end;
-    } else if (ch === '▀') fill += `M${x} ${y}h${CW}v${CH / 2}h${-CW}z`;
-    else if (ch === '▄') fill += `M${x} ${my}h${CW}v${CH / 2}h${-CW}z`;
-    else if (ch === '═') stroke += `M${x} ${my}H${x + CW}`;
-    else if (ch === '║') stroke += `M${mx} ${y}V${y + CH}`;
-    else if (ch === '╗') stroke += `M${x} ${my}H${mx}V${y + CH}`;
-    else if (ch === '╔') stroke += `M${x + CW} ${my}H${mx}V${y + CH}`;
-    else if (ch === '╚') stroke += `M${mx} ${y}V${my}H${x + CW}`;
-    else if (ch === '╝') stroke += `M${mx} ${y}V${my}H${x}`;
-  }
-  return { fill, stroke };
+// Quadrants lit by each character: top-left, top-right, bottom-left, bottom-right.
+const QUADRANTS: Record<string, [number, number, number, number]> = {
+  '█': [1, 1, 1, 1],
+  '▀': [1, 1, 0, 0],
+  '▄': [0, 0, 1, 1],
+  '▌': [1, 0, 1, 0],
+  '▐': [0, 1, 0, 1],
+  '▘': [1, 0, 0, 0],
+  '▝': [0, 1, 0, 0],
+  '▖': [0, 0, 1, 0],
+  '▗': [0, 0, 0, 1],
+  '▛': [1, 1, 1, 0],
+  '▜': [1, 1, 0, 1],
+  '▙': [1, 0, 1, 1],
+  '▟': [0, 1, 1, 1],
+  '▚': [1, 0, 0, 1],
+  '▞': [0, 1, 1, 0],
+};
+
+// One rectangle per run of lit quadrants on each half row.
+function artToPath(lines: string[], column: number) {
+  let d = '';
+  lines.forEach((line, row) => {
+    const chars = [...line];
+    for (const half of [0, 1]) {
+      const lit = chars.flatMap((ch) => {
+        const q = QUADRANTS[ch] ?? [0, 0, 0, 0];
+        return half === 0 ? [q[0], q[1]] : [q[2], q[3]];
+      });
+      for (let i = 0; i < lit.length; i++) {
+        if (!lit[i]) continue;
+        let end = i;
+        while (lit[end + 1]) end++;
+        const x = column * CW + (i * CW) / 2;
+        const y = row * CH + (half * CH) / 2;
+        d += `M${x} ${y}h${((end - i + 1) * CW) / 2}v${CH / 2}h${(-(end - i + 1) * CW) / 2}z`;
+        i = end;
+      }
+    }
+  });
+  return d;
 }
 
-const iconPath = icon.map((line, row) => gridToPaths(line, ICON_X, row * CH).fill).join('');
-const wordmarkRows = wordmark.map((line, row) => ({
-  ...gridToPaths(line, RIGHT_X, (row + 2) * CH),
-  color: lerp(row / (wordmark.length - 1)),
-}));
-const bannerWidth = RIGHT_X + 53 * CW;
-const bannerHeight = icon.length * CH;
+const iconPath = artToPath(ICON, ICON_X);
+const wordmarkPath = artToPath(WORDMARK, WORD_X);
+const bannerWidth = (WORD_X + wordWidth) * CW;
+const bannerHeight = ICON.length * CH;
 
 const servers = [
   { id: '4f1c9b2e', name: 'Survival SMP', state: 'running', cpu: '6.2', mem: '1.21 GiB', disk: '2.33 GiB' },
@@ -198,28 +206,26 @@ const col = (value: string, width: number, right = false) => (right ? value.padS
             <div data-line data-delay="500" class="mt-3"><span class="text-brand-400">$</span> <span data-type>sudo photon-daemon</span></div>
 
             <div data-line data-delay="350" class="banner my-3" aria-hidden="true">
-              <svg viewBox={`0 0 ${bannerWidth} ${bannerHeight}`} class="block h-auto w-full max-w-[34rem]" font-family="var(--font-mono)" font-size="10">
-                <path d={iconPath} fill="#7b2ff7"></path>
-                {
-                  wordmarkRows.map((row) => (
-                    <g fill={row.color} stroke={row.color}>
-                      <path d={row.fill} stroke="none" />
-                      <path d={row.stroke} fill="none" stroke-width="1.4" stroke-linecap="square" opacity="0.75" />
-                    </g>
-                  ))
-                }
-                <g fill="#b284ff" stroke="#b284ff" stroke-width="1">
-                  <path d={`M${RIGHT_X} ${9.5 * CH}h${3 * CW - 2}M${RIGHT_X + 16 * CW + 2} ${9.5 * CH}h${3 * CW - 2}`}></path>
-                  <text x={RIGHT_X + 4 * CW} y={9 * CH + 9.5} stroke="none">D A E M O N</text>
-                </g>
-                <text x={RIGHT_X + 21 * CW} y={9 * CH + 9.5} fill="#fff" font-weight="700">v0.1.0</text>
-                <text x={RIGHT_X} y={10 * CH + 9.5} fill="#8a898d">High performance game server daemon, written in Rust</text>
-                <text x={RIGHT_X} y={11 * CH + 9.5} fill="#8a898d">Copyright © 2026 Photon Panel · AGPL-3.0-or-later</text>
+              <svg viewBox={`0 0 ${bannerWidth} ${bannerHeight}`} class="block h-auto w-full max-w-[32rem]">
+                <path d={iconPath} fill={BRAND}></path>
+                <path d={wordmarkPath} fill="currentColor" class="text-fg"></path>
+                <!-- "Daemon" sits on the last icon row, aligned on the right edge of the wordmark. -->
+                <text
+                  x={bannerWidth}
+                  y={(ICON.length - 1) * CH + 9.5}
+                  text-anchor="end"
+                  fill="currentColor"
+                  class="text-fg"
+                  font-family="var(--font-mono)"
+                  font-size="10"
+                >{SUBTITLE}</text>
               </svg>
             </div>
+            <div data-line class="text-fg-subtle">  Copyright © 2026 Photon Projects, by M4xyll and Jamesfrench</div>
+            <div data-line class="mb-3 text-fg-subtle">  AGPL-3.0-or-later · Photon Daemon v{DAEMON_VERSION}</div>
 
             <div data-line data-delay="700" class="mt-1"><span class="text-brand-400">$</span> <span data-type>photon-daemon status</span></div>
-            <div data-line data-delay="350"><span class="font-bold text-[#965fff]">Photon Daemon</span> v0.1.0 — https://127.0.0.1:8080</div>
+            <div data-line data-delay="350"><span class="font-bold text-[#965fff]">Photon Daemon</span> v{DAEMON_VERSION} — https://127.0.0.1:8080</div>
             <div data-line>  docker 26.1.5 · Debian GNU/Linux 13 (trixie) · kernel 6.12.48 · 10 threads · 31.25 GiB</div>
             <div data-line class="whitespace-pre">{'\n'}  3 server(s){'\n'}</div>
             <div class="scrollbar-none overflow-x-auto text-[10px] @lg:text-[10.5px]">
