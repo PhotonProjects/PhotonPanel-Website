@@ -5,27 +5,28 @@ import GitHubIcon from './ui/GitHubIcon.astro';
 import { nav, site } from '../config/site';
 ---
 
-<header id="site-header" class="sticky top-0 z-50 border-b border-line bg-canvas/90 backdrop-blur-md">
+<header id="site-header" class="site-header sticky top-0 z-50">
   <div class="container-site relative flex h-16 items-center justify-between gap-6">
     <a href="/" class="rounded-md" aria-label={`${site.name}, home`}>
       <Logo size={24} class="text-[1rem]" />
     </a>
 
     <nav aria-label="Main" class="ml-auto hidden md:block">
-      <ul class="flex items-center gap-1">
+      <ul class="relative flex items-center gap-1" data-nav-list>
         {
           nav.map((item) => (
             <li>
               <a
                 href={item.href}
                 data-nav-link
-                class="rounded-md px-3 py-2 text-sm font-medium text-fg-muted transition-colors hover:text-white aria-[current=true]:text-brand-300"
+                class="block rounded-md px-3 py-2 text-sm font-medium text-fg-muted transition-colors hover:text-white aria-[current=true]:text-white"
               >
                 {item.label}
               </a>
             </li>
           ))
         }
+        <span class="nav-indicator" aria-hidden="true" data-nav-indicator></span>
       </ul>
     </nav>
 
@@ -56,7 +57,8 @@ import { nav, site } from '../config/site';
 
     <div
       id="mobile-menu"
-      class="absolute inset-x-4 top-[calc(100%+0.5rem)] hidden rounded-lg border border-line bg-surface p-2 shadow-xl md:hidden"
+      class="mobile-menu absolute inset-x-4 top-[calc(100%+0.5rem)] rounded-lg border border-line-strong bg-surface p-2 shadow-2xl shadow-black/60 md:hidden"
+      hidden
     >
       <ul class="flex flex-col">
         {
@@ -77,21 +79,98 @@ import { nav, site } from '../config/site';
       </div>
     </div>
   </div>
+  <span class="scroll-progress" aria-hidden="true"></span>
 </header>
+
+<style>
+  @reference '../styles/global.css';
+
+  /* Transparent over the hero, solid once the page scrolls. */
+  .site-header {
+    border-bottom: 1px solid transparent;
+    transition:
+      background-color 0.3s ease,
+      border-color 0.3s ease;
+  }
+  .site-header[data-scrolled] {
+    background-color: rgb(13 12 13 / 0.82);
+    border-bottom-color: var(--color-line);
+    backdrop-filter: blur(12px);
+  }
+
+  /* Underline that slides to the link of the section on screen. */
+  .nav-indicator {
+    position: absolute;
+    bottom: -15px;
+    left: 0;
+    height: 2px;
+    width: var(--w, 0px);
+    translate: var(--x, 0px) 0;
+    background-color: var(--color-brand-500);
+    opacity: 0;
+    transition:
+      translate 0.45s var(--ease-out-expo),
+      width 0.45s var(--ease-out-expo),
+      opacity 0.2s ease;
+  }
+  .nav-indicator[data-active] {
+    opacity: 1;
+  }
+
+  /* Reading progress along the bottom edge of the header. */
+  .scroll-progress {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 1px;
+    background-color: var(--color-brand-600);
+    transform-origin: 0 50%;
+    transform: scaleX(0);
+  }
+  @supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .scroll-progress {
+        animation: progress linear both;
+        animation-timeline: scroll(root);
+      }
+    }
+  }
+  @keyframes progress {
+    to {
+      transform: scaleX(1);
+    }
+  }
+
+  .mobile-menu:not([hidden]) {
+    transition:
+      opacity 0.2s ease,
+      translate 0.3s var(--ease-out-expo);
+    @starting-style {
+      opacity: 0;
+      translate: 0 -6px;
+    }
+  }
+</style>
 
 <script>
   const header = document.getElementById('site-header')!;
   const toggle = header.querySelector<HTMLButtonElement>('[data-menu-toggle]')!;
   const menu = document.getElementById('mobile-menu')!;
 
+  // Solid background once the page is scrolled.
+  const onScroll = () => header.toggleAttribute('data-scrolled', window.scrollY > 8);
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+
   const setMenu = (open: boolean) => {
-    menu.classList.toggle('hidden', !open);
+    menu.hidden = !open;
     toggle.setAttribute('aria-expanded', String(open));
     toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
     toggle.querySelector('.menu-open')?.classList.toggle('hidden', open);
     toggle.querySelector('.menu-close')?.classList.toggle('hidden', !open);
   };
-  toggle.addEventListener('click', () => setMenu(menu.classList.contains('hidden')));
+  toggle.addEventListener('click', () => setMenu(menu.hasAttribute('hidden')));
   menu.addEventListener('click', (event) => {
     if ((event.target as Element).closest('a')) setMenu(false);
   });
@@ -99,19 +178,51 @@ import { nav, site } from '../config/site';
     if (event.key === 'Escape') setMenu(false);
   });
 
-  // Highlight the link of the section currently on screen.
+  // Highlight the link of the section currently on screen and move the indicator under it.
   const links = [...header.querySelectorAll<HTMLAnchorElement>('[data-nav-link]')];
+  const indicator = header.querySelector<HTMLElement>('[data-nav-indicator]')!;
+  const list = header.querySelector<HTMLElement>('[data-nav-list]')!;
+
+  const moveIndicator = (link: HTMLAnchorElement | undefined) => {
+    if (!link) {
+      indicator.removeAttribute('data-active');
+      return;
+    }
+    const box = link.getBoundingClientRect();
+    const parent = list.getBoundingClientRect();
+    indicator.style.setProperty('--x', `${box.left - parent.left + 12}px`);
+    indicator.style.setProperty('--w', `${box.width - 24}px`);
+    indicator.setAttribute('data-active', '');
+  };
+
+  const setCurrent = (id: string | null) => {
+    let current: HTMLAnchorElement | undefined;
+    links.forEach((link) => {
+      const active = id !== null && link.hash === `#${id}`;
+      link.setAttribute('aria-current', String(active));
+      if (active) current = link;
+    });
+    moveIndicator(current);
+  };
+
   const sections = links
     .map((link) => document.querySelector<HTMLElement>(link.hash))
     .filter((section): section is HTMLElement => section !== null);
   const observer = new IntersectionObserver(
     (entries) => {
       for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        links.forEach((link) => link.setAttribute('aria-current', String(link.hash === `#${entry.target.id}`)));
+        if (entry.isIntersecting) setCurrent(entry.target.id);
       }
     },
     { rootMargin: '-45% 0px -50% 0px' },
   );
   sections.forEach((section) => observer.observe(section));
+
+  // Above the first section, nothing is highlighted.
+  const first = sections[0];
+  const resetAtTop = () => {
+    if (first && first.getBoundingClientRect().top > window.innerHeight * 0.5) setCurrent(null);
+  };
+  window.addEventListener('scroll', resetAtTop, { passive: true });
+  window.addEventListener('resize', () => moveIndicator(links.find((l) => l.getAttribute('aria-current') === 'true')));
 </script>
