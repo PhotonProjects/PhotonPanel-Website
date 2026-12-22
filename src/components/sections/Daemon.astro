@@ -44,7 +44,7 @@ const archiveFormats = ['tar', 'tar.gz', 'tar.zst', 'tar.xz', 'tar.bz2', 'zip', 
       >
       </div>
 
-      <div class="arch relative grid items-center gap-0 lg:grid-cols-[1fr_minmax(6rem,1fr)_1.1fr_minmax(6rem,1fr)_1fr]">
+      <div class="arch relative grid items-center gap-0 grid-cols-1 lg:grid-cols-[1fr_minmax(6rem,1fr)_1.1fr_minmax(6rem,1fr)_1fr]">
         <!-- Panel -->
         <div class="arch-node" data-reveal style="--reveal-delay: 100ms">
           <div class="flex items-center gap-3">
@@ -135,10 +135,10 @@ const archiveFormats = ['tar', 'tar.gz', 'tar.zst', 'tar.xz', 'tar.bz2', 'zip', 
     </div>
 
     <!-- Features -->
-    <div class="mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-3" data-reveal-stagger="80">
+    <div class="mt-6 grid gap-6 grid-cols-1 md:grid-cols-2 lg:grid-cols-3" data-reveal-stagger="80">
       <!-- Wings compatible -->
       <article class="card spotlight flex flex-col overflow-hidden p-7 lg:col-span-2" data-reveal>
-        <div class="grid gap-8 md:grid-cols-[1fr_1.1fr]">
+        <div class="grid gap-8 grid-cols-1 md:grid-cols-[1fr_1.1fr]">
           <div>
             <span class="feature-icon"><Plug size={18} /></span>
             <h3 class="mt-5 text-lg font-semibold text-white">Works with the panel you already run</h3>
@@ -243,7 +243,7 @@ const archiveFormats = ['tar', 'tar.gz', 'tar.zst', 'tar.xz', 'tar.bz2', 'zip', 
 
       <!-- Backups & transfers -->
       <article class="card spotlight flex flex-col overflow-hidden p-7 lg:col-span-2" data-reveal>
-        <div class="grid gap-8 md:grid-cols-[1fr_1.1fr]">
+        <div class="grid gap-8 grid-cols-1 md:grid-cols-[1fr_1.1fr]">
           <div>
             <span class="feature-icon"><Archive size={18} /></span>
             <h3 class="mt-5 text-lg font-semibold text-white">Backups and transfers, streamed</h3>
