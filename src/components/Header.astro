@@ -205,24 +205,17 @@ import { nav, site } from '../config/site';
     moveIndicator(current);
   };
 
-  const sections = links
-    .map((link) => document.querySelector<HTMLElement>(link.hash))
-    .filter((section): section is HTMLElement => section !== null);
+  // Every section is watched, so the underline also leaves when the section on
+  // screen has no link (the hero, the install steps).
+  const sections = [...document.querySelectorAll<HTMLElement>('main section')];
   const observer = new IntersectionObserver(
     (entries) => {
       for (const entry of entries) {
-        if (entry.isIntersecting) setCurrent(entry.target.id);
+        if (entry.isIntersecting) setCurrent(entry.target.id || null);
       }
     },
     { rootMargin: '-45% 0px -50% 0px' },
   );
   sections.forEach((section) => observer.observe(section));
-
-  // Above the first section, nothing is highlighted.
-  const first = sections[0];
-  const resetAtTop = () => {
-    if (first && first.getBoundingClientRect().top > window.innerHeight * 0.5) setCurrent(null);
-  };
-  window.addEventListener('scroll', resetAtTop, { passive: true });
   window.addEventListener('resize', () => moveIndicator(links.find((l) => l.getAttribute('aria-current') === 'true')));
 </script>

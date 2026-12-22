@@ -24,11 +24,14 @@ const figures = [
       <div>
         <a
           href="#roadmap"
-          class="intro group inline-flex items-center gap-2.5 rounded-full border border-line-strong bg-surface py-1 pr-3 pl-1 text-sm text-fg-muted transition-colors hover:border-[#48474a] hover:text-white"
+          class="intro group inline-flex max-w-full items-center gap-2.5 rounded-full border border-line-strong bg-surface py-1 pr-3 pl-1 text-sm text-fg-muted transition-colors hover:border-[#48474a] hover:text-white"
           style="--i: 0"
         >
-          <span class="rounded-full bg-active px-2 py-0.5 text-xs font-semibold text-brand-200">Early preview</span>
-          Photon is in active development
+          <span class="shrink-0 rounded-full bg-active px-2 py-0.5 text-xs font-semibold whitespace-nowrap text-brand-200">Early preview</span>
+          <span class="truncate">
+            <span class="hidden sm:inline">Photon is in active development</span>
+            <span class="sm:hidden">In active development</span>
+          </span>
           <ArrowRight size={14} class="icon-arrow transition-transform duration-300 group-hover:translate-x-0.5" />
         </a>
 
