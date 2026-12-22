@@ -1,0 +1,26 @@
+---
+import { ArrowLeft } from '@lucide/astro';
+import Base from '../layouts/Base.astro';
+import LogoMark from '../components/ui/LogoMark.astro';
+import PhotonField from '../components/ui/PhotonField.astro';
+---
+
+<Base title="Page not found">
+  <section class="relative isolate flex min-h-[85vh] items-center overflow-hidden pt-24">
+    <div aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10">
+      <div class="bg-grid absolute inset-0"></div>
+      <div class="absolute top-1/2 left-1/2 h-[36rem] w-[60rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgb(122_30_251/0.25),transparent)]"></div>
+      <PhotonField originY={0.42} density={0.8} />
+    </div>
+
+    <div class="container-site text-center">
+      <LogoMark size={64} animate class="mx-auto drop-shadow-[0_0_28px_rgb(122_30_251/0.55)]" />
+      <p class="mt-10 font-mono text-sm text-brand-300">404</p>
+      <h1 class="text-gradient mt-3 text-4xl font-semibold sm:text-6xl">This photon got lost</h1>
+      <p class="mx-auto mt-5 max-w-md text-fg-muted">The page you are looking for does not exist, or it moved somewhere else.</p>
+      <a href="/" class="btn btn-primary mt-9">
+        <ArrowLeft size={16} /> Back to the home page
+      </a>
+    </div>
+  </section>
+</Base>

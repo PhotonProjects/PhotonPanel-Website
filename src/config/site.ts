@@ -26,10 +26,10 @@ export const site = {
 } as const;
 
 export const nav = [
-  { label: 'Modules', href: '#modules' },
-  { label: 'Daemon', href: '#daemon' },
-  { label: 'Performance', href: '#performance' },
-  { label: 'Security', href: '#security' },
-  { label: 'Roadmap', href: '#roadmap' },
-  { label: 'FAQ', href: '#faq' },
+  { label: 'Modules', href: '/#modules' },
+  { label: 'Daemon', href: '/#daemon' },
+  { label: 'Performance', href: '/#performance' },
+  { label: 'Security', href: '/#security' },
+  { label: 'Roadmap', href: '/#roadmap' },
+  { label: 'FAQ', href: '/#faq' },
 ] as const;
