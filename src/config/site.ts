@@ -16,7 +16,7 @@ export const site = {
   github: {
     org: 'https://github.com/PhotonProjects',
     daemon: 'https://github.com/PhotonProjects/Photon-Daemon',
-    website: 'https://github.com/PhotonProjects/Photon-Website',
+    website: 'https://github.com/PhotonProjects/PhotonPanel-Website',
   },
   /** One-line installer served from photonpanel.dev. */
   install: {
