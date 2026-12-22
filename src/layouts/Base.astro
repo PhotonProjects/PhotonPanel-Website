@@ -52,7 +52,7 @@ const ogImage = new URL('/og.png', Astro.site ?? site.url).href;
     <meta name="twitter:image" content={ogImage} />
   </head>
 
-  <body class="min-h-dvh">
+  <body class="page-rails min-h-dvh">
     <a
       href="#main"
       class="sr-only z-[100] rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white focus:not-sr-only focus:fixed focus:top-4 focus:left-4"
@@ -70,6 +70,7 @@ const ogImage = new URL('/og.png', Astro.site ?? site.url).href;
 
     <script>
       import '../scripts/reveal';
+      import '../scripts/count-up';
     </script>
   </body>
 </html>

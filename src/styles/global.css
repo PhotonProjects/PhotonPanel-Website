@@ -46,6 +46,17 @@
 /* -------------------------------------------------------------------------- */
 /* Base                                                                       */
 /* -------------------------------------------------------------------------- */
+/* Width of the page frame: the content column and its rails. */
+:root {
+  --frame-gap: 0rem;
+  --frame-w: min(100% - 2 * var(--frame-gap), 76rem);
+}
+@media (width >= 64rem) {
+  :root {
+    --frame-gap: 1.5rem;
+  }
+}
+
 @layer base {
   html {
     color-scheme: dark;
@@ -98,16 +109,24 @@
 /* Utilities                                                                  */
 /* -------------------------------------------------------------------------- */
 @utility container-site {
-  width: 100%;
-  max-width: 72rem;
+  width: var(--frame-w);
   margin-inline: auto;
   padding-inline: 1.25rem;
   @media (width >= 40rem) {
     padding-inline: 1.5rem;
   }
   @media (width >= 64rem) {
-    padding-inline: 2rem;
+    padding-inline: 2.5rem;
   }
+}
+
+/* Faint line grid, faded out towards the edges. Used behind the hero and the call to action. */
+@utility bg-lines {
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.045) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 0%, #000 30%, transparent 100%);
 }
 
 @utility scrollbar-none {
@@ -123,9 +142,82 @@
 @layer components {
   .card {
     position: relative;
-    border-radius: 0.5rem;
+    border-radius: 0.625rem;
     border: 1px solid var(--color-line);
     background-color: var(--color-surface);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.03);
+  }
+  .card-hover {
+    transition:
+      border-color 0.25s ease,
+      background-color 0.25s ease,
+      transform 0.4s var(--ease-out-expo);
+  }
+  .card-hover:hover {
+    border-color: var(--color-line-strong);
+    transform: translateY(-3px);
+  }
+
+  /* Small mono label above section titles: "01 / Modules". */
+  .section-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-brand-300);
+  }
+  .section-label::before {
+    content: '';
+    width: 0.375rem;
+    height: 0.375rem;
+    background-color: var(--color-brand-500);
+  }
+
+  /* Vertical rails along the page frame, from 64rem. */
+  .page-rails {
+    position: relative;
+  }
+  @media (width >= 64rem) {
+    .page-rails::before {
+      content: '';
+      position: absolute;
+      inset-block: 0;
+      left: 50%;
+      width: var(--frame-w);
+      translate: -50% 0;
+      border-inline: 1px solid var(--color-line);
+      pointer-events: none;
+    }
+  }
+
+  /* Horizontal rule between sections, with a "+" where it crosses the rails. */
+  .section-rule {
+    position: relative;
+    border-top: 1px solid var(--color-line);
+  }
+  @media (width >= 64rem) {
+    .section-rule::before,
+    .section-rule::after {
+      content: '';
+      position: absolute;
+      top: -6px;
+      width: 11px;
+      height: 11px;
+      background:
+        linear-gradient(var(--color-fg-subtle), var(--color-fg-subtle)) center / 1px 100% no-repeat,
+        linear-gradient(var(--color-fg-subtle), var(--color-fg-subtle)) center / 100% 1px no-repeat;
+      pointer-events: none;
+    }
+    .section-rule::before {
+      left: calc((100% - var(--frame-w)) / 2 - 5px);
+    }
+    .section-rule::after {
+      right: calc((100% - var(--frame-w)) / 2 - 5px);
+    }
   }
 
   /* Tinted square holding a card icon. */
@@ -154,7 +246,20 @@
     transition:
       background-color 0.15s ease,
       border-color 0.15s ease,
-      color 0.15s ease;
+      color 0.15s ease,
+      transform 0.15s ease;
+  }
+  .btn:active {
+    transform: translateY(1px);
+  }
+  /* Arrow icons nudge forward on hover. */
+  .btn .icon-arrow,
+  .link .icon-arrow {
+    transition: transform 0.25s var(--ease-out-expo);
+  }
+  .btn:hover .icon-arrow,
+  .link:hover .icon-arrow {
+    transform: translateX(3px);
   }
   .btn-sm {
     height: 2.25rem;
@@ -164,6 +269,9 @@
   .btn-primary {
     color: #fff;
     background-color: var(--color-brand-600);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.2),
+      0 1px 2px rgb(0 0 0 / 0.4);
   }
   .btn-primary:hover {
     background-color: var(--color-brand-700);
@@ -172,6 +280,7 @@
     color: var(--color-fg);
     background-color: var(--color-surface-2);
     border-color: var(--color-line-strong);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.04);
   }
   .btn-secondary:hover {
     background-color: var(--color-surface-3);
@@ -194,6 +303,9 @@
   }
 
   .link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
     color: var(--color-brand-300);
     font-weight: 500;
   }
@@ -207,12 +319,24 @@
 /* Scroll reveal (scripts/reveal.ts adds .is-visible). A short fade, only     */
 /* applied when JS runs so content is never hidden without it.                */
 /* -------------------------------------------------------------------------- */
+/* Entrance of the hero, played once on load. Pure CSS, so it also runs without JS. */
+@keyframes intro {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+.intro {
+  animation: intro 0.9s var(--ease-out-expo) both;
+  animation-delay: calc(var(--i, 0) * 90ms + 80ms);
+}
+
 html.js [data-reveal] {
   opacity: 0;
-  transform: translateY(8px);
+  transform: translateY(14px);
   transition:
-    opacity 0.5s ease,
-    transform 0.5s var(--ease-out-expo);
+    opacity 0.7s ease,
+    transform 0.9s var(--ease-out-expo);
   transition-delay: var(--reveal-delay, 0ms);
 }
 html.js [data-reveal].is-visible {
