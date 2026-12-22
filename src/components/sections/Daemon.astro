@@ -7,70 +7,85 @@ const features = [
   {
     icon: Binary,
     title: 'One static binary',
-    text: 'TLS uses rustls and ring, compression is pure Rust. There is no OpenSSL and no system library to install. The release build weighs 17.1 MiB.',
+    text: 'TLS uses rustls and ring, compression is pure Rust. There is no OpenSSL and no system library to install.',
+    detail: '17.1 MiB · fat LTO · stripped',
   },
   {
     icon: Activity,
     title: 'Stats from the kernel',
     text: 'Resource usage is read from cgroups v2 and /proc, which costs far less than one docker stats stream per server.',
+    detail: 'memory.current · cpu.stat',
   },
   {
     icon: KeyRound,
     title: 'Built-in SFTP',
-    text: 'An SSH/SFTP server on port 2022. Hybrid post-quantum key exchanges are preferred, as in OpenSSH 10, and logins are checked by the panel.',
+    text: 'An SSH/SFTP server on port 2022. Post-quantum key exchanges are preferred, as in OpenSSH 10, and logins are checked by the panel.',
+    detail: 'mlkem768x25519-sha256',
   },
   {
     icon: ShieldCheck,
     title: 'Automatic TLS',
     text: "Use your own certificates, reloaded without a restart, or let the daemon get one from Let's Encrypt and renew it in the background.",
+    detail: 'photon-daemon --auto-tls',
   },
   {
     icon: RefreshCw,
     title: 'Crash recovery',
     text: 'A crashed server is restarted automatically, with a guard against restart loops. Servers that were running come back when the node boots.',
+    detail: 'restart loop guard',
   },
   {
     icon: Archive,
     title: 'Streamed backups and transfers',
-    text: 'Backups go to local disk or to S3 with a multipart upload. Servers move between nodes as a tar.gz stream checked with SHA-256.',
+    text: 'Backups go to local disk or to S3. Servers move between nodes as a stream, with no intermediate file.',
+    detail: 'tar.gz · SHA-256 · S3 multipart',
   },
 ];
+
+const stack = ['Rust', 'tokio', 'axum', 'bollard', 'russh', 'rustls'];
 ---
 
-<section id="daemon" class="scroll-mt-16 border-t border-line py-20 sm:py-24" aria-labelledby="daemon-title">
-  <div class="container-site">
-    <SectionHeading
-      id="daemon-title"
-      title="Photon Daemon, written in Rust"
-      description="The daemon runs on each of your nodes. It starts the Docker containers of your game servers, serves the API and websocket used by the panel, and includes an SFTP server. Everything it does not use stays available to your players."
-    />
+<section id="daemon" class="section-rule scroll-mt-16 py-24 sm:py-32" aria-labelledby="daemon-title">
+  <div class="container-site grid grid-cols-1 gap-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
+    <div class="lg:sticky lg:top-28 lg:self-start">
+      <SectionHeading
+        id="daemon-title"
+        index="02"
+        label="Photon Daemon"
+        title="A Rust daemon that stays out of the way"
+        description="Photon Daemon runs on each of your nodes. It starts the Docker containers of your game servers, serves the API and websocket used by the panel, and includes an SFTP server. Everything it does not use stays available to your players."
+      />
 
-    <div class="mt-12 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3" data-reveal-stagger="50">
-      {
-        features.map(({ icon: Icon, title, text }) => (
-          <article class="card p-6" data-reveal>
-            <span class="icon-tile">
-              <Icon size={20} />
-            </span>
-            <h3 class="mt-5 text-lg font-semibold text-white">{title}</h3>
-            <p class="mt-2 text-[0.9375rem] leading-relaxed text-fg-muted">{text}</p>
-          </article>
-        ))
-      }
-    </div>
+      <ul class="mt-6 flex flex-wrap gap-2" aria-label="Built with" data-reveal>
+        {stack.map((item) => <li class="chip h-7 px-2.5 font-mono text-xs">{item}</li>)}
+      </ul>
 
-    <div class="card mt-4 grid grid-cols-1 gap-6 p-6 sm:p-8 md:grid-cols-[1fr_auto] md:items-center" data-reveal>
-      <div>
-        <h3 class="text-lg font-semibold text-white">Already running Pterodactyl or Pelican?</h3>
-        <p class="mt-2 max-w-2xl text-[0.9375rem] leading-relaxed text-fg-muted">
+      <div class="mt-10 border-l-2 border-brand-600 pl-5" data-reveal>
+        <h3 class="font-semibold text-white">Already running Pterodactyl or Pelican?</h3>
+        <p class="mt-2 text-[0.9375rem] leading-relaxed text-fg-muted">
           Photon Daemon speaks the Wings protocol and reads the Wings{' '}
           <code class="font-mono text-[0.85em] text-fg">config.yml</code> format, so it can replace Wings on a node
           without changing your panel. It is an original implementation that reuses no Wings code.
         </p>
+        <a href={site.github.daemon} target="_blank" rel="noopener noreferrer" class="btn btn-secondary mt-5">
+          Read the daemon README <ArrowRight size={16} class="icon-arrow" />
+        </a>
       </div>
-      <a href={site.github.daemon} target="_blank" rel="noopener noreferrer" class="btn btn-secondary justify-self-start">
-        Read the daemon README <ArrowRight size={16} />
-      </a>
     </div>
+
+    <ul class="grid grid-cols-1 gap-px self-start overflow-hidden rounded-[0.625rem] border border-line bg-line sm:grid-cols-2" data-reveal-stagger="60">
+      {
+        features.map(({ icon: Icon, title, text, detail }) => (
+          <li class="feature group flex flex-col bg-canvas p-6 transition-colors duration-300 hover:bg-surface sm:p-7" data-reveal>
+            <span class="icon-tile transition-colors duration-300 group-hover:bg-brand-600 group-hover:text-white">
+              <Icon size={20} />
+            </span>
+            <h3 class="mt-5 text-lg font-semibold text-white">{title}</h3>
+            <p class="mt-2 text-[0.9375rem] leading-relaxed text-fg-muted">{text}</p>
+            <p class="mt-auto pt-5 font-mono text-xs text-fg-subtle">{detail}</p>
+          </li>
+        ))
+      }
+    </ul>
   </div>
 </section>
