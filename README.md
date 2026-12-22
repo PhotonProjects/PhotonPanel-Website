@@ -4,8 +4,9 @@ Source of [photonpanel.dev](https://photonpanel.dev), the website of **Photon Pa
 control panel for game servers, virtual machines and websites.
 
 It is a static site built with [Astro](https://astro.build) and [Tailwind CSS](https://tailwindcss.com). There is no UI
-framework: the only interactive parts (benchmark chart, copy buttons, mobile menu) are small TypeScript scripts bundled
-by Astro.
+framework: the interactive parts (benchmark chart, terminal replay, headline rotation, copy buttons, mobile menu) are
+small TypeScript scripts bundled by Astro. Scroll effects use CSS scroll-driven animations where the browser supports
+them, and every animation is turned off when the system asks for reduced motion.
 
 ## Requirements
 
@@ -37,7 +38,9 @@ src/
   components/
     sections/           one component per section of the home page
     ui/                 logo, section heading, copy-to-clipboard command
-  scripts/reveal.ts     fade-in on scroll
+  scripts/
+    reveal.ts           fade-in on scroll
+    count-up.ts         figures that count up when they appear
   styles/global.css     design tokens (colors, fonts) and shared styles
 ```
 
