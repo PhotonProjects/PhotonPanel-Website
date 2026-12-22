@@ -1,5 +1,5 @@
 ---
-import { Activity, Archive, ArrowRight, Binary, KeyRound, RefreshCw, ShieldCheck } from '@lucide/astro';
+import { Activity, Archive, ArrowRight, Binary, KeyRound, RefreshCw, ShieldCheck, TriangleAlert } from '@lucide/astro';
 import SectionHeading from '../ui/SectionHeading.astro';
 import { site } from '../../config/site';
 
@@ -67,6 +67,14 @@ const stack = ['Rust', 'tokio', 'axum', 'bollard', 'russh', 'rustls'];
           <code class="font-mono text-[0.85em] text-fg">config.yml</code> format, so it can replace Wings on a node
           without changing your panel. It is an original implementation that reuses no Wings code.
         </p>
+        <div class="mt-4 flex gap-3 rounded-lg border border-line-strong bg-surface p-4 text-sm leading-relaxed text-fg-muted">
+          <TriangleAlert size={16} class="mt-0.5 shrink-0 text-warn" aria-hidden="true" />
+          <p>
+            <strong class="font-semibold text-white">Not officially supported.</strong> It has been tested with both
+            panels and works today, but Photon Daemon is made for Photon Panel. If an update of Pterodactyl or Pelican
+            breaks compatibility, it will not be fixed.
+          </p>
+        </div>
         <a href={site.github.daemon} target="_blank" rel="noopener noreferrer" class="btn btn-secondary mt-5">
           Read the daemon README <ArrowRight size={16} class="icon-arrow" />
         </a>
