@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 104 104" fill="#7a1efb">
+  <path d="M0 12A12 12 0 0 1 12 0H44.5V14.5H25.5L44 33L33 44L14.5 25.5V44.5H0Z"/>
+  <path d="M0 12A12 12 0 0 1 12 0H44.5V14.5H25.5L44 33L33 44L14.5 25.5V44.5H0Z" transform="matrix(-1 0 0 1 104 0)"/>
+  <path d="M0 12A12 12 0 0 1 12 0H44.5V14.5H25.5L44 33L33 44L14.5 25.5V44.5H0Z" transform="matrix(1 0 0 -1 0 104)"/>
+  <path d="M0 12A12 12 0 0 1 12 0H44.5V14.5H25.5L44 33L33 44L14.5 25.5V44.5H0Z" transform="matrix(-1 0 0 -1 104 104)"/>
+</svg>

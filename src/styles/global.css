@@ -1,0 +1,430 @@
+@import 'tailwindcss';
+
+/* -------------------------------------------------------------------------- */
+/* Design tokens                                                              */
+/* Brand purple comes from the logo (#7a1efb), surfaces from the panel UI.    */
+/* -------------------------------------------------------------------------- */
+@theme {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --font-brand: 'Poppins', 'Inter Variable', ui-sans-serif, sans-serif;
+
+  --color-brand-50: #f5f0ff;
+  --color-brand-100: #ebdfff;
+  --color-brand-200: #d7bfff;
+  --color-brand-300: #b48aff;
+  --color-brand-400: #9a5cff;
+  --color-brand-500: #8a3dfd;
+  --color-brand-600: #7a1efb;
+  --color-brand-700: #6512d9;
+  --color-brand-800: #5011ae;
+  --color-brand-900: #3a0d7e;
+  --color-brand-950: #1f0c3d;
+
+  --color-aqua-400: #2cc9a6;
+  --color-aqua-500: #00a888;
+
+  --color-canvas: #0c0b0d;
+  --color-surface: #141415;
+  --color-surface-2: #1b1a1c;
+  --color-surface-3: #232325;
+  --color-line: #232325;
+  --color-line-strong: #313132;
+  --color-active: #1e152c;
+
+  --color-fg: #f4f4f5;
+  --color-fg-muted: #a6a6a7;
+  --color-fg-subtle: #79787b;
+
+  --color-good: #22c55e;
+  --color-warn: #fbb315;
+  --color-bad: #ef4444;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  --animate-pulse-dot: pulse-dot 2s var(--ease-out-expo) infinite;
+  --animate-float: float 7s ease-in-out infinite;
+  --animate-caret: caret 1s steps(1) infinite;
+
+  @keyframes pulse-dot {
+    0% { box-shadow: 0 0 0 0 currentColor; }
+    70%, 100% { box-shadow: 0 0 0 6px transparent; }
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+  @keyframes caret {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Base                                                                       */
+/* -------------------------------------------------------------------------- */
+@layer base {
+  html {
+    color-scheme: dark;
+    background-color: var(--color-canvas);
+    scroll-behavior: smooth;
+    scroll-padding-top: 5.5rem;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-fg);
+    font-family: var(--font-sans);
+    font-feature-settings: 'cv11', 'calt';
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    overflow-x: clip;
+  }
+
+  ::selection {
+    background-color: rgb(122 30 251 / 0.5);
+    color: #fff;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brand-400);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+
+  h1, h2, h3, h4 {
+    text-wrap: balance;
+    letter-spacing: -0.025em;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  code, kbd, pre, samp {
+    font-family: var(--font-mono);
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Utilities                                                                  */
+/* -------------------------------------------------------------------------- */
+@utility container-site {
+  width: 100%;
+  max-width: 76rem;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+  @media (width >= 40rem) {
+    padding-inline: 1.5rem;
+  }
+  @media (width >= 64rem) {
+    padding-inline: 2rem;
+  }
+}
+
+/* Headline gradient: white fading into the brand tint. */
+@utility text-gradient {
+  background-image: linear-gradient(180deg, #ffffff 15%, #c9b2ff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@utility text-gradient-brand {
+  background-image: linear-gradient(100deg, #b48aff 0%, #9a5cff 45%, #d7bfff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Thin grid used behind sections, faded at the edges. */
+@utility bg-grid {
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.045) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, #000 30%, transparent 80%);
+}
+
+@utility bg-dots {
+  background-image: radial-gradient(rgb(255 255 255 / 0.08) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+/* Hairline that glows in the middle, used as a section separator. */
+@utility hairline {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgb(154 92 255 / 0.5), transparent);
+}
+
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Components                                                                 */
+/* -------------------------------------------------------------------------- */
+@layer components {
+  .card {
+    position: relative;
+    border-radius: 1rem;
+    border: 1px solid var(--color-line);
+    background-color: var(--color-surface);
+  }
+
+  /* Pointer-following light, positioned by scripts/spotlight.ts. */
+  .spotlight {
+    --mx: 50%;
+    --my: 50%;
+    isolation: isolate;
+  }
+  .spotlight::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: radial-gradient(420px circle at var(--mx) var(--my), rgb(122 30 251 / 0.13), transparent 45%);
+    opacity: 0;
+    transition: opacity 0.4s ease;
+    pointer-events: none;
+  }
+  .spotlight::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    padding: 1px;
+    background: radial-gradient(320px circle at var(--mx) var(--my), rgb(180 138 255 / 0.55), transparent 45%);
+    mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    opacity: 0;
+    transition: opacity 0.4s ease;
+    pointer-events: none;
+  }
+  .spotlight:hover::before,
+  .spotlight:hover::after {
+    opacity: 1;
+  }
+
+  /* Section eyebrow: small uppercase label with a purple dot. */
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-brand-300);
+  }
+  .eyebrow::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 2px;
+    background: var(--color-brand-400);
+    box-shadow: 0 0 12px var(--color-brand-400);
+  }
+
+  .btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    height: 2.75rem;
+    padding-inline: 1.25rem;
+    border-radius: 0.75rem;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    white-space: nowrap;
+    transition:
+      background-color 0.2s ease,
+      border-color 0.2s ease,
+      color 0.2s ease,
+      box-shadow 0.3s ease,
+      transform 0.2s var(--ease-out-expo);
+  }
+  .btn:active {
+    transform: translateY(1px) scale(0.99);
+  }
+  .btn-sm {
+    height: 2.25rem;
+    padding-inline: 0.875rem;
+    border-radius: 0.625rem;
+    font-size: 0.875rem;
+  }
+  .btn-primary {
+    color: #fff;
+    background: linear-gradient(180deg, #8a3dfd 0%, #7a1efb 100%);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.22),
+      0 0 0 1px rgb(122 30 251 / 0.9),
+      0 8px 28px -8px rgb(122 30 251 / 0.75);
+  }
+  .btn-primary:hover {
+    background: linear-gradient(180deg, #9a5cff 0%, #8a3dfd 100%);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.28),
+      0 0 0 1px rgb(154 92 255 / 1),
+      0 10px 36px -6px rgb(122 30 251 / 0.9);
+  }
+  .btn-ghost {
+    color: var(--color-fg);
+    background-color: rgb(255 255 255 / 0.03);
+    border: 1px solid var(--color-line-strong);
+  }
+  .btn-ghost:hover {
+    background-color: rgb(255 255 255 / 0.07);
+    border-color: #48474a;
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    height: 1.5rem;
+    padding-inline: 0.625rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    border: 1px solid var(--color-line-strong);
+    background-color: rgb(255 255 255 / 0.03);
+    color: var(--color-fg-muted);
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Scroll reveal (scripts/reveal.ts adds .is-visible)                         */
+/* Only applied when JS runs, so content is never hidden without it.          */
+/* -------------------------------------------------------------------------- */
+html.js [data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+  filter: blur(6px);
+  transition:
+    opacity 0.9s var(--ease-out-expo),
+    transform 0.9s var(--ease-out-expo),
+    filter 0.9s var(--ease-out-expo);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+html.js [data-reveal='fade'] {
+  transform: none;
+}
+html.js [data-reveal='scale'] {
+  transform: scale(0.96);
+}
+html.js [data-reveal].is-visible {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Logo mark: the four arrows burst out from the center on load.              */
+/* -------------------------------------------------------------------------- */
+.logo-mark .q {
+  transition: transform 0.6s var(--ease-out-expo);
+}
+.logo-mark .q-tl { --dx: -1; --dy: -1; }
+.logo-mark .q-tr { --dx: 1; --dy: -1; }
+.logo-mark .q-bl { --dx: -1; --dy: 1; }
+.logo-mark .q-br { --dx: 1; --dy: 1; }
+
+.logo-link:hover .logo-mark .q {
+  transform: translate(calc(var(--dx) * 5px), calc(var(--dy) * 5px));
+}
+
+.logo-mark--animate .q {
+  animation: photon-burst 1.2s var(--ease-out-expo) both;
+  animation-delay: 0.15s;
+}
+
+@keyframes photon-burst {
+  0% {
+    transform: translate(calc(var(--dx) * -14px), calc(var(--dy) * -14px)) scale(0.6);
+    opacity: 0;
+  }
+  60% {
+    transform: translate(calc(var(--dx) * 4px), calc(var(--dy) * 4px));
+    opacity: 1;
+  }
+  100% {
+    transform: none;
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Animated border beam (used on the hero mockup and highlighted cards).      */
+/* -------------------------------------------------------------------------- */
+@property --beam-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.beam {
+  position: relative;
+}
+.beam::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: conic-gradient(
+    from var(--beam-angle),
+    transparent 0deg,
+    transparent 250deg,
+    rgb(154 92 255 / 0.9) 310deg,
+    rgb(215 191 255 / 1) 340deg,
+    transparent 360deg
+  );
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  animation: beam-spin 6s linear infinite;
+  pointer-events: none;
+  z-index: 2;
+}
+
+@keyframes beam-spin {
+  to {
+    --beam-angle: 360deg;
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Reduced motion                                                             */
+/* -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  html.js [data-reveal] {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
