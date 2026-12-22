@@ -5,10 +5,11 @@ import LogoMark from '../components/ui/LogoMark.astro';
 ---
 
 <Base title="Page not found">
-  <section class="flex min-h-[70vh] items-center py-24">
-    <div class="container-site text-center">
+  <section class="relative flex min-h-[70vh] items-center py-24">
+    <div aria-hidden="true" class="bg-lines pointer-events-none absolute inset-y-0 left-1/2 w-[var(--frame-w)] -translate-x-1/2"></div>
+    <div class="container-site relative text-center">
       <LogoMark size={48} class="mx-auto" />
-      <p class="mt-8 font-mono text-sm text-brand-300">404</p>
+      <p class="section-label mt-8">Error 404</p>
       <h1 class="mt-3 text-4xl font-bold text-white sm:text-5xl">Page not found</h1>
       <p class="mx-auto mt-4 max-w-md text-lg text-fg-muted">The page you are looking for does not exist, or it moved somewhere else.</p>
       <a href="/" class="btn btn-primary mt-8">

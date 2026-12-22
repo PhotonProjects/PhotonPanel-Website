@@ -25,8 +25,9 @@ const d = 'M0 12A12 12 0 0 1 12 0H44.5V14.5H25.5L44 33L33 44L14.5 25.5V44.5H0Z';
   aria-hidden={title ? undefined : 'true'}
 >
   {title && <title>{title}</title>}
-  <path d={d}></path>
-  <path d={d} transform="matrix(-1 0 0 1 104 0)"></path>
-  <path d={d} transform="matrix(1 0 0 -1 0 104)"></path>
-  <path d={d} transform="matrix(-1 0 0 -1 104 104)"></path>
+  <!-- One group per quadrant, so each arrow can be moved with CSS. -->
+  <g data-q="tl"><path d={d}></path></g>
+  <g data-q="tr"><path d={d} transform="matrix(-1 0 0 1 104 0)"></path></g>
+  <g data-q="bl"><path d={d} transform="matrix(1 0 0 -1 0 104)"></path></g>
+  <g data-q="br"><path d={d} transform="matrix(-1 0 0 -1 104 104)"></path></g>
 </svg>

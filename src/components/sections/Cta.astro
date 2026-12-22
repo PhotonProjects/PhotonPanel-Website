@@ -1,27 +1,74 @@
 ---
-import { ArrowUpRight } from '@lucide/astro';
+import { ArrowRight } from '@lucide/astro';
+import CopyCommand from '../ui/CopyCommand.astro';
 import GitHubIcon from '../ui/GitHubIcon.astro';
+import LogoMark from '../ui/LogoMark.astro';
 import { site } from '../../config/site';
 ---
 
-<section class="pb-20 sm:pb-24" aria-labelledby="cta-title">
-  <div class="container-site">
-    <div class="card grid grid-cols-1 gap-8 p-8 sm:p-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center" data-reveal>
-      <div>
-        <h2 id="cta-title" class="text-[1.75rem] font-bold text-white sm:text-[2rem]">Built in the open</h2>
-        <p class="mt-3 max-w-2xl text-[0.9375rem] leading-relaxed text-fg-muted sm:text-base">
-          Every line of Photon is on GitHub under the {site.license} license. Star the repositories, open issues with bugs or
-          module ideas, or send a pull request.
-        </p>
-      </div>
-      <div class="flex flex-wrap gap-3">
-        <a href={site.github.org} target="_blank" rel="noopener noreferrer" class="btn btn-primary">
-          <GitHubIcon size={17} /> Follow on GitHub
-        </a>
-        <a href={site.github.daemon} target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
-          Photon Daemon <ArrowUpRight size={16} />
-        </a>
-      </div>
+<section class="section-rule relative overflow-hidden py-24 sm:py-32" aria-labelledby="cta-title">
+  <div aria-hidden="true" class="cta-lines bg-lines pointer-events-none absolute inset-y-0 left-1/2 w-[var(--frame-w)] -translate-x-1/2"></div>
+
+  <div class="container-site relative text-center">
+    <div class="cta-logo mx-auto w-fit" data-reveal>
+      <LogoMark size={64} />
+    </div>
+    <h2 id="cta-title" class="mx-auto mt-10 max-w-2xl text-[2.25rem] leading-[1.05] font-bold tracking-[-0.035em] text-white sm:text-[3.25rem]" data-reveal>
+      Built in the open.<br /><span class="text-fg-muted">Ready when you are.</span>
+    </h2>
+    <p class="mx-auto mt-5 max-w-xl text-base leading-relaxed text-fg-muted sm:text-lg" data-reveal>
+      Every line of Photon is on GitHub under the {site.license} license. Star the repositories, open issues with bugs or
+      module ideas, or send a pull request.
+    </p>
+    <div class="mt-9 flex flex-wrap justify-center gap-3" data-reveal>
+      <a href="#install" class="btn btn-primary">
+        Get started <ArrowRight size={16} class="icon-arrow" />
+      </a>
+      <a href={site.github.org} target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
+        <GitHubIcon size={17} /> Follow on GitHub
+      </a>
+    </div>
+    <div class="mx-auto mt-8 max-w-lg text-left" data-reveal>
+      <CopyCommand command={site.install.command} label="Copy the install command" />
     </div>
   </div>
 </section>
+
+<style>
+  .cta-lines {
+    mask-image: radial-gradient(ellipse 55% 65% at 50% 45%, #000 10%, transparent 100%);
+  }
+
+  /* The four arrows of the logo come together when it scrolls into view,
+     and spread out a little on hover. */
+  :global(.cta-logo g) {
+    transition: transform 1.2s var(--ease-out-expo);
+  }
+  :global(html.js .cta-logo:not(.is-visible) [data-q='tl']) {
+    transform: translate(-14px, -14px);
+  }
+  :global(html.js .cta-logo:not(.is-visible) [data-q='tr']) {
+    transform: translate(14px, -14px);
+  }
+  :global(html.js .cta-logo:not(.is-visible) [data-q='bl']) {
+    transform: translate(-14px, 14px);
+  }
+  :global(html.js .cta-logo:not(.is-visible) [data-q='br']) {
+    transform: translate(14px, 14px);
+  }
+  :global(.cta-logo:hover g) {
+    transition-duration: 0.5s;
+  }
+  :global(.cta-logo:hover [data-q='tl']) {
+    transform: translate(-5px, -5px);
+  }
+  :global(.cta-logo:hover [data-q='tr']) {
+    transform: translate(5px, -5px);
+  }
+  :global(.cta-logo:hover [data-q='bl']) {
+    transform: translate(-5px, 5px);
+  }
+  :global(.cta-logo:hover [data-q='br']) {
+    transform: translate(5px, 5px);
+  }
+</style>
